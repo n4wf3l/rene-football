@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
+use App\Models\SupportPlan;
 use Illuminate\Http\JsonResponse;
 
 class SettingsController extends Controller
@@ -28,6 +29,8 @@ class SettingsController extends Controller
                 'contact'      => $s->publicContact(),
                 'legal'        => $s->publicLegal(),
                 'appearance'   => ['hero_variant' => $s->heroVariant()],
+                // Sections that appear only once the agency switches them on.
+                'features'     => ['support' => SupportPlan::anyActive()],
             ],
         ]);
     }

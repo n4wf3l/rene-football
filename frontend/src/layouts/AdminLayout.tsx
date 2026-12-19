@@ -13,6 +13,7 @@ import {
   Gear,
   Globe,
   Handshake,
+  HandHeart,
   House,
   List as ListIcon,
   FilePdf,
@@ -38,7 +39,7 @@ import { rememberSpacePage, spaceEntry, spaceOf, type AdminSpace } from '../lib/
 
 const SIDEBAR_STATE_KEY = 'rene_admin_sidebar_open'
 
-type BadgeKey = 'scouting' | 'contact'
+type BadgeKey = 'scouting' | 'contact' | 'support'
 
 interface AdminNavItem {
   to: string
@@ -82,6 +83,9 @@ const NAV: Record<AdminSpace, AdminNavGroup[]> = {
       { to: '/admin/analyse',   label: 'Data analyse',        icon: ChartLineUp, need: 'analysis' },
       { to: '/admin/scouting',  label: 'Scouting',            icon: Binoculars, badgeKey: 'scouting', need: 'scouting' },
       { to: '/admin/recherche', label: 'Centre de recherche', icon: MagnifyingGlass },
+    ] },
+    { title: 'Jeunes joueurs', items: [
+      { to: '/admin/accompagnement', label: 'Accompagnement', icon: HandHeart, badgeKey: 'support' },
     ] },
   ],
 }
@@ -177,7 +181,7 @@ function SpaceSwitcher({ space, badges }: { space: AdminSpace; badges: Record<Ba
   const navigate = useNavigate()
   const items: Array<{ key: AdminSpace; label: string; Icon: PhosphorIcon; pending: number }> = [
     { key: 'site', label: 'Site', Icon: Globe, pending: badges.contact },
-    { key: 'sport', label: 'Sportif', Icon: Strategy, pending: badges.scouting },
+    { key: 'sport', label: 'Sportif', Icon: Strategy, pending: badges.scouting + badges.support },
   ]
   return (
     <div className="grid grid-cols-2 gap-1 rounded-xl border border-stone-200 bg-stone-100/70 p-1 dark:border-stone-50/10 dark:bg-stone-50/[0.03]" role="tablist" aria-label="Espace du back-office">
@@ -396,7 +400,7 @@ function isFocusRoute(pathname: string): boolean {
 function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [desktopOpen, setDesktopOpen] = useState<boolean>(() => readInitialDesktopOpen())
-  const [badges, setBadges] = useState<Record<BadgeKey, number>>({ scouting: 0, contact: 0 })
+  const [badges, setBadges] = useState<Record<BadgeKey, number>>({ scouting: 0, contact: 0, support: 0 })
   const location = useLocation()
 
   /**
@@ -427,6 +431,13 @@ function AdminLayout() {
         if (cancelled) return
         const count = d?.meta?.counts?.new ?? 0
         setBadges((prev) => ({ ...prev, contact: count }))
+      })
+      .catch(() => { /* silently ignore */ })
+
+    api.get<{ meta?: { counts?: Record<string, number> } }>('/admin/support/applications?status=new', { auth: true })
+      .then((d) => {
+        if (cancelled) return
+        setBadges((prev) => ({ ...prev, support: d?.meta?.counts?.new ?? 0 }))
       })
       .catch(() => { /* silently ignore */ })
     return () => { cancelled = true }

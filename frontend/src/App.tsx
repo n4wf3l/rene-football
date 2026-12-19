@@ -21,6 +21,7 @@ const ContactPage        = lazy(() => import('./pages/ContactPage'))
 const ActualitesPage     = lazy(() => import('./pages/ActualitesPage'))
 const ArticleDetailPage  = lazy(() => import('./pages/ArticleDetailPage'))
 const AProposPage        = lazy(() => import('./pages/AProposPage'))
+const AccompagnementPage = lazy(() => import('./pages/AccompagnementPage'))
 const PublicPresentationPage = lazy(() => import('./pages/PublicPresentationPage'))
 const MentionsLegales    = lazy(() => import('./pages/legal/MentionsLegales'))
 const Confidentialite    = lazy(() => import('./pages/legal/Confidentialite'))
@@ -50,6 +51,7 @@ const AdminSettings         = lazy(() => import('./pages/admin/AdminSettings'))
 const AdminPartners         = lazy(() => import('./pages/admin/AdminPartners'))
 const AdminFrequentation    = lazy(() => import('./pages/admin/AdminFrequentation'))
 const AdminMembers          = lazy(() => import('./pages/admin/AdminMembers'))
+const AdminSupport          = lazy(() => import('./pages/admin/AdminSupport'))
 
 function App() {
   return (
@@ -69,6 +71,7 @@ function App() {
                 <Route path="actualites" element={<ActualitesPage />} />
                 <Route path="actualites/:slug" element={<ArticleDetailPage />} />
                 <Route path="a-propos" element={<AProposPage />} />
+                <Route path="accompagnement" element={<AccompagnementPage />} />
                 <Route path="contact" element={<ContactPage />} />
                 <Route path="mentions-legales" element={<MentionsLegales />} />
                 <Route path="confidentialite" element={<Confidentialite />} />
@@ -105,6 +108,7 @@ function App() {
                 <Route path="sportif" element={<AdminSportHome />} />
                 <Route path="scouting" element={<RequirePermission need="scouting"><AdminScouting /></RequirePermission>} />
                 <Route path="recherche" element={<AdminMarketIntelligence />} />
+                <Route path="accompagnement" element={<AdminSupport />} />
                 <Route path="equipe" element={<AdminStaff />} />
                 <Route path="equipe/nouveau" element={<AdminStaffEdit creating />} />
                 <Route path="equipe/:slug/edit" element={<AdminStaffEdit />} />

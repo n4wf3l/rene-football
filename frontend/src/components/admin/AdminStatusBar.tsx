@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Binoculars, EnvelopeSimple, Sparkle } from '@phosphor-icons/react'
+import { Binoculars, EnvelopeSimple, HandHeart, Sparkle } from '@phosphor-icons/react'
 
 /**
  * Horizontal status strip rendered just above the admin content on desktop.
@@ -20,6 +20,8 @@ export interface AdminStatusBarBadges {
   scouting: number
   /** Contact submissions still at status=new (never opened by anyone). */
   contact: number
+  /** Support ("accompagnement") requests still at status=new. */
+  support: number
 }
 
 interface AdminStatusBarProps {
@@ -36,6 +38,7 @@ const SECTION_LABELS: Array<{ test: (p: string) => boolean; label: string }> = [
   { test: (p) => p.startsWith('/admin/articles'),       label: 'Actualités' },
   { test: (p) => p.startsWith('/admin/scouting'),       label: 'Scouting cockpit' },
   { test: (p) => p.startsWith('/admin/recherche'),      label: 'Centre de recherche' },
+  { test: (p) => p.startsWith('/admin/accompagnement'), label: 'Accompagnement' },
   { test: (p) => p.startsWith('/admin/equipe'),         label: 'Équipe' },
   { test: (p) => p.startsWith('/admin/partenaires'),    label: 'Partenaires' },
   { test: (p) => p.startsWith('/admin/presentations'),  label: 'Présentations' },
@@ -51,7 +54,7 @@ function sectionLabel(pathname: string): string {
 export default function AdminStatusBar({ badges }: AdminStatusBarProps) {
   const location = useLocation()
   const label = sectionLabel(location.pathname)
-  const total = badges.contact + badges.scouting
+  const total = badges.contact + badges.scouting + badges.support
   const everythingHandled = total === 0
 
   return (
@@ -96,6 +99,15 @@ export default function AdminStatusBar({ badges }: AdminStatusBarProps) {
                 count={badges.scouting}
                 label={badges.scouting === 1 ? 'rapport à traiter' : 'rapports à traiter'}
                 tone="turf"
+              />
+            )}
+            {badges.support > 0 && (
+              <StatusChip
+                to="/admin/accompagnement"
+                icon={<HandHeart size={12} weight="bold" />}
+                count={badges.support}
+                label={badges.support === 1 ? 'demande d\u2019accompagnement' : 'demandes d\u2019accompagnement'}
+                tone="rose"
               />
             )}
           </>

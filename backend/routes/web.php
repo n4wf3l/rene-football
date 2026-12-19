@@ -137,6 +137,11 @@ Route::get('/sitemap.xml', function () {
         ['loc' => "$base/contact",    'changefreq' => 'monthly', 'priority' => '0.7'],
     ];
 
+    // The support page exists only once a plan is switched on in the admin.
+    if (\App\Models\SupportPlan::anyActive()) {
+        $urls[] = ['loc' => "$base/accompagnement", 'changefreq' => 'monthly', 'priority' => '0.8'];
+    }
+
     // Individual player profiles.
     Player::where('is_published', true)
         ->orderBy('slug')
@@ -246,7 +251,7 @@ TXT;
  */
 Route::withoutMiddleware('web')->group(function () {
     Route::get('/{page}', [PublicPageController::class, 'page'])
-        ->where('page', 'joueurs|actualites|a-propos|contact|mentions-legales|confidentialite|cookies');
+        ->where('page', 'joueurs|actualites|a-propos|accompagnement|contact|mentions-legales|confidentialite|cookies');
     Route::get('/actualites/{slug}', [PublicPageController::class, 'article'])->where('slug', '[A-Za-z0-9-]+');
     Route::get('/joueurs/{slug}', [PublicPageController::class, 'player'])->where('slug', '[A-Za-z0-9-]+');
 });

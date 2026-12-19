@@ -22,6 +22,7 @@
     "news": "Aktuelles",
     "about": "Über uns",
     "contact": "Kontakt",
+    "support": "Begleitung",
     "adminLogin": "Agentur-Bereich",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -870,6 +871,120 @@
       "bodyPost": "Anfrage ist in unserem Postfach angekommen. Unser Team bearbeitet jede Anfrage persönlich und priorisiert nach Dringlichkeit und Profil.",
       "resetCta": "Eine weitere Anfrage senden",
       "homeCta": "Zurück zur Startseite"
+    }
+  },
+  "support": {
+    "seo": {
+      "title": "Begleitung junger Spieler",
+      "description": "Drei Begleitungspakete für junge Spieler und ihre Familien: sportliche Betreuung, Karriereberatung und Kontakte zu Vereinen."
+    },
+    "hero": {
+      "eyebrow": "Begleitung",
+      "title": "Ein echter Rahmen, um sich zu entwickeln, bevor man Profi wird.",
+      "paragraph": "Für junge Spieler und ihre Familien, die eine ernsthafte Betreuung suchen: Entwicklungsberichte, Karriereberatung und Kontakte zu Vereinen. Drei Pakete, je nach gewünschtem Umfang.",
+      "cta": "Pakete ansehen"
+    },
+    "plans": {
+      "eyebrow": "Die Pakete",
+      "title": "Wählen Sie den Umfang der Begleitung",
+      "recommended": "Empfohlen",
+      "onRequest": "Auf Anfrage",
+      "choose": "{{name}} wählen",
+      "chosen": "Paket gewählt"
+    },
+    "period": {
+      "month": "/ Monat",
+      "season": "/ Saison",
+      "year": "/ Jahr",
+      "once": "Einmalzahlung"
+    },
+    "steps": {
+      "1": {
+        "title": "Sie senden die Anfrage",
+        "body": "Das Formular dauert zwei Minuten. Beim Absenden wird nichts berechnet."
+      },
+      "2": {
+        "title": "Wir prüfen das Profil",
+        "body": "Wir sehen uns Werdegang und Videos an und rufen Sie in den folgenden Tagen an."
+      },
+      "3": {
+        "title": "Wir legen den Rahmen fest",
+        "body": "Wenn wir dem Spieler helfen können, schlagen wir ein erstes Treffen und die Bedingungen des Pakets vor."
+      }
+    },
+    "form": {
+      "eyebrow": "Anmeldung",
+      "title": "Begleitung anfragen",
+      "intro": "Jede Anfrage wird von der Agentur gelesen. Wir melden uns per E-Mail oder Telefon, bevor etwas vereinbart wird.",
+      "steps": {
+        "plan": "Paket",
+        "player": "Spieler",
+        "contact": "Kontaktdaten"
+      },
+      "stepOf": "Schritt {{current}} von {{total}}",
+      "optional": "optional",
+      "plan": {
+        "label": "Gewünschtes Paket"
+      },
+      "who": {
+        "label": "Wer füllt dieses Formular aus?",
+        "self": "Ich bin der Spieler",
+        "guardian": "Ich bin Elternteil oder Vormund",
+        "minorHint": "Für einen Spieler unter 18 Jahren muss die Anfrage von einem Elternteil oder Vormund kommen."
+      },
+      "relation": {
+        "label": "Ihre Beziehung zum Spieler",
+        "parent": "Elternteil",
+        "tutor": "Gesetzlicher Vormund",
+        "other": "Andere Bezugsperson"
+      },
+      "fields": {
+        "firstName": "Vorname des Spielers",
+        "lastName": "Nachname des Spielers",
+        "dob": "Geburtsdatum",
+        "nationality": "Nationalität",
+        "club": "Aktueller Verein",
+        "position": "Position",
+        "video": "Link zu einem Video",
+        "videoHint": "YouTube, Vimeo, Drive… Spiele oder Highlights.",
+        "message": "Möchten Sie noch etwas hinzufügen?",
+        "contactName": "Ihr Name",
+        "contactNameGuardian": "Name des Elternteils oder Vormunds",
+        "email": "E-Mail",
+        "phone": "Telefon"
+      },
+      "datePlaceholder": "TT/MM/JJJJ",
+      "minorSwitch": "Der Spieler ist unter 18: Die Anfrage muss von einem Elternteil oder Vormund gestellt werden.",
+      "summary": "Paket {{plan}} für {{player}}.",
+      "consent": "Ich bin einverstanden, dass Rene Football diese Angaben nutzt, um die Anfrage zu prüfen und mich zu kontaktieren, wie in der",
+      "consentLink": "Datenschutzerklärung beschrieben",
+      "guardianConsent": "Ich bestätige, Elternteil oder gesetzlicher Vormund des Spielers zu sein, und genehmige diese Anfrage.",
+      "next": "Weiter",
+      "back": "Zurück",
+      "submit": "Anfrage senden",
+      "sending": "Wird gesendet…"
+    },
+    "errors": {
+      "required": "Dieses Feld ist erforderlich.",
+      "plan": "Wählen Sie ein Paket.",
+      "email": "Ungültige E-Mail-Adresse.",
+      "url": "Ungültiger Link: Er muss mit http beginnen.",
+      "dob": "Ungültiges Geburtsdatum.",
+      "minor": "Für einen Minderjährigen muss die Anfrage von einem Elternteil oder Vormund gestellt werden.",
+      "consent": "Bitte stimmen Sie zu, um die Anfrage zu senden.",
+      "guardianConsent": "Bitte bestätigen Sie Ihre Genehmigung.",
+      "check": "Bitte prüfen Sie die markierten Felder.",
+      "submitFailed": "Die Anfrage konnte nicht gesendet werden. Versuchen Sie es erneut oder schreiben Sie uns.",
+      "throttled": "Zu viele Anfragen. Versuchen Sie es in einer Minute erneut."
+    },
+    "toast": {
+      "sent": "Anfrage gesendet."
+    },
+    "success": {
+      "title": "Anfrage gesendet",
+      "body": "Danke. Wir prüfen das Profil von {{name}} und melden uns in den nächsten Tagen per E-Mail oder Telefon.",
+      "again": "Weitere Anfrage senden",
+      "home": "Zur Startseite"
     }
   }
 }

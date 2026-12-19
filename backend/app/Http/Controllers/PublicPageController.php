@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Player;
+use App\Models\SupportPlan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -38,6 +39,7 @@ class PublicPageController extends Controller
         'joueurs' => ['Nos joueurs', 'La liste des joueurs qu\'on accompagne cette saison. Une sélection resserrée, suivie par une équipe dédiée du début à la fin de la saison.'],
         'actualites' => ['Actualités', 'Transferts, signatures, profils. Les nouvelles autour des joueurs qu\'on accompagne. Publié quand on a quelque chose à dire.'],
         'a-propos' => ['À propos', 'Rene Football, agence de football fondée par René Jacob Yougbaré en 2010 au Luxembourg. Représentation, scouting, accompagnement long terme.'],
+        'accompagnement' => ['Accompagnement des jeunes joueurs', 'Trois formules d\'accompagnement pour les jeunes joueurs et leurs familles : suivi sportif, conseils de carrière et mise en relation avec les clubs.'],
         'contact' => ['Contact', 'Joueur, parent, club ou média : contactez Rene Football. Agence de football basée au Luxembourg, agent FIFA licencié depuis 2010.'],
         'mentions-legales' => ['Mentions légales', self::DEFAULT_DESCRIPTION],
         'confidentialite' => ['Politique de confidentialité', 'Ce que Rene Football collecte, pourquoi, combien de temps, et vos droits (RGPD, CNPD Luxembourg).'],
@@ -46,6 +48,17 @@ class PublicPageController extends Controller
 
     public function page(Request $request, string $page): Response
     {
+        // No formula switched on yet: the support page does not exist.
+        if ($page === 'accompagnement') {
+            try {
+                if (! SupportPlan::anyActive()) {
+                    return $this->notFound($request);
+                }
+            } catch (Throwable $e) {
+                return $this->degraded($request, $e);
+            }
+        }
+
         [$title, $description] = self::PAGES[$page];
         return $this->render($request, [
             'title'       => $title.' · '.self::SITE,
