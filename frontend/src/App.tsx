@@ -23,6 +23,7 @@ const ArticleDetailPage  = lazy(() => import('./pages/ArticleDetailPage'))
 const AProposPage        = lazy(() => import('./pages/AProposPage'))
 const AccompagnementPage = lazy(() => import('./pages/AccompagnementPage'))
 const PublicPresentationPage = lazy(() => import('./pages/PublicPresentationPage'))
+const QuestionnairePage = lazy(() => import('./pages/QuestionnairePage'))
 const MentionsLegales    = lazy(() => import('./pages/legal/MentionsLegales'))
 const Confidentialite    = lazy(() => import('./pages/legal/Confidentialite'))
 const CookiesPage        = lazy(() => import('./pages/legal/Cookies'))
@@ -52,6 +53,7 @@ const AdminPartners         = lazy(() => import('./pages/admin/AdminPartners'))
 const AdminFrequentation    = lazy(() => import('./pages/admin/AdminFrequentation'))
 const AdminMembers          = lazy(() => import('./pages/admin/AdminMembers'))
 const AdminSupport          = lazy(() => import('./pages/admin/AdminSupport'))
+const AdminQuestionnaires   = lazy(() => import('./pages/admin/AdminQuestionnaires'))
 
 function App() {
   return (
@@ -82,6 +84,9 @@ function App() {
               {/* Public presentation landing (no site layout - shareable link for clubs) */}
               <Route path="/p/:token" element={<PublicPresentationPage />} />
 
+              {/* Private questionnaire: link + code (no site layout) */}
+              <Route path="/q/:token" element={<QuestionnairePage />} />
+
               {/* Admin login (no layout) */}
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/mot-de-passe-oublie" element={<AdminForgotPassword />} />
@@ -109,6 +114,7 @@ function App() {
                 <Route path="scouting" element={<RequirePermission need="scouting"><AdminScouting /></RequirePermission>} />
                 <Route path="recherche" element={<AdminMarketIntelligence />} />
                 <Route path="accompagnement" element={<AdminSupport />} />
+                <Route path="questionnaires" element={<AdminQuestionnaires />} />
                 <Route path="equipe" element={<AdminStaff />} />
                 <Route path="equipe/nouveau" element={<AdminStaffEdit creating />} />
                 <Route path="equipe/:slug/edit" element={<AdminStaffEdit />} />

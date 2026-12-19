@@ -986,5 +986,45 @@
       "again": "Nog een aanvraag versturen",
       "home": "Terug naar de startpagina"
     }
+  },
+  "questionnaire": {
+    "seoTitle": "Privévragenlijst",
+    "code": {
+      "eyebrow": "Privévragenlijst",
+      "for": "Voor {{name}}",
+      "label": "Toegangscode",
+      "hint": "De code van 6 tekens die u met deze link kreeg.",
+      "submit": "Vragenlijst openen",
+      "opening": "Openen…",
+      "wrong": "Deze code klopt niet.",
+      "tooMany": "Te veel pogingen. Probeer het over een minuut opnieuw."
+    },
+    "gone": {
+      "title": "Link niet gevonden",
+      "hint": "Deze vragenlijst bestaat niet of is verwijderd."
+    },
+    "error": "De vragenlijst kon niet worden geladen.",
+    "backToSite": "Terug naar de site",
+    "sections": "Delen van de vragenlijst",
+    "progress": "{{done}} / {{total}} vragen beantwoord",
+    "maxChoices": "{{count}} / {{max}} keuzes",
+    "autosave": "Uw antwoorden worden gaandeweg opgeslagen.",
+    "saving": "Opslaan…",
+    "saved": "Opgeslagen",
+    "saveFailed": "Niet opgeslagen. Nieuwe poging bij uw volgende wijziging.",
+    "send": "Mijn antwoorden versturen",
+    "sendAgain": "Opnieuw versturen",
+    "sending": "Versturen…",
+    "sentBanner": "Verstuurd op {{date}}. Uw wijzigingen blijven opgeslagen; verstuur opnieuw om ons te verwittigen.",
+    "sent": {
+      "title": "Bedankt, het is verstuurd.",
+      "body": "Uw keuzes zijn bij ons aangekomen als lijst van wat er ontwikkeld moet worden. Deze link blijft open: u kunt uw antwoorden nog wijzigen.",
+      "edit": "Mijn antwoorden wijzigen"
+    },
+    "toast": {
+      "sent": "Antwoorden verstuurd. Bedankt!",
+      "sendFailed": "Versturen mislukt. Probeer opnieuw.",
+      "saveFailed": "Uw laatste antwoorden konden niet worden opgeslagen."
+    }
   }
 }

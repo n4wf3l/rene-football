@@ -986,5 +986,45 @@
       "again": "Send another request",
       "home": "Back to home"
     }
+  },
+  "questionnaire": {
+    "seoTitle": "Private questionnaire",
+    "code": {
+      "eyebrow": "Private questionnaire",
+      "for": "For {{name}}",
+      "label": "Access code",
+      "hint": "The 6-character code sent with this link.",
+      "submit": "Open the questionnaire",
+      "opening": "Opening…",
+      "wrong": "This code does not match.",
+      "tooMany": "Too many attempts. Try again in a minute."
+    },
+    "gone": {
+      "title": "Link not found",
+      "hint": "This questionnaire does not exist or was deleted."
+    },
+    "error": "The questionnaire could not be loaded.",
+    "backToSite": "Back to the site",
+    "sections": "Questionnaire parts",
+    "progress": "{{done}} / {{total}} questions answered",
+    "maxChoices": "{{count}} / {{max}} choices",
+    "autosave": "Your answers are saved as you go.",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "Not saved. It will try again at your next change.",
+    "send": "Send my answers",
+    "sendAgain": "Send again",
+    "sending": "Sending…",
+    "sentBanner": "Sent on {{date}}. Your changes are still saved; send again to let us know.",
+    "sent": {
+      "title": "Thank you, it is sent.",
+      "body": "Your choices reached us as a list of what to build. This link stays open: you can still change your answers.",
+      "edit": "Change my answers"
+    },
+    "toast": {
+      "sent": "Answers sent. Thank you!",
+      "sendFailed": "Sending failed. Please try again.",
+      "saveFailed": "Your latest answers could not be saved."
+    }
   }
 }

@@ -986,5 +986,45 @@
       "again": "Weitere Anfrage senden",
       "home": "Zur Startseite"
     }
+  },
+  "questionnaire": {
+    "seoTitle": "Privater Fragebogen",
+    "code": {
+      "eyebrow": "Privater Fragebogen",
+      "for": "Für {{name}}",
+      "label": "Zugangscode",
+      "hint": "Der 6-stellige Code, den Sie mit diesem Link erhalten haben.",
+      "submit": "Fragebogen öffnen",
+      "opening": "Wird geöffnet…",
+      "wrong": "Dieser Code stimmt nicht.",
+      "tooMany": "Zu viele Versuche. Bitte in einer Minute erneut versuchen."
+    },
+    "gone": {
+      "title": "Link nicht gefunden",
+      "hint": "Dieser Fragebogen existiert nicht oder wurde gelöscht."
+    },
+    "error": "Der Fragebogen konnte nicht geladen werden.",
+    "backToSite": "Zurück zur Website",
+    "sections": "Teile des Fragebogens",
+    "progress": "{{done}} / {{total}} Fragen beantwortet",
+    "maxChoices": "{{count}} / {{max}} Auswahl",
+    "autosave": "Ihre Antworten werden laufend gespeichert.",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "saveFailed": "Nicht gespeichert. Neuer Versuch bei der nächsten Änderung.",
+    "send": "Antworten senden",
+    "sendAgain": "Erneut senden",
+    "sending": "Wird gesendet…",
+    "sentBanner": "Gesendet am {{date}}. Ihre Änderungen bleiben gespeichert; senden Sie erneut, um uns zu informieren.",
+    "sent": {
+      "title": "Danke, es ist gesendet.",
+      "body": "Ihre Auswahl ist bei uns als Liste der zu entwickelnden Punkte angekommen. Dieser Link bleibt offen: Sie können Ihre Antworten noch ändern.",
+      "edit": "Antworten ändern"
+    },
+    "toast": {
+      "sent": "Antworten gesendet. Danke!",
+      "sendFailed": "Senden fehlgeschlagen. Bitte erneut versuchen.",
+      "saveFailed": "Ihre letzten Antworten konnten nicht gespeichert werden."
+    }
   }
 }

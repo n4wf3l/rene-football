@@ -43,6 +43,7 @@ const SECTION_LABELS: Array<{ test: (p: string) => boolean; label: string }> = [
   { test: (p) => p.startsWith('/admin/partenaires'),    label: 'Partenaires' },
   { test: (p) => p.startsWith('/admin/presentations'),  label: 'Présentations' },
   { test: (p) => p.startsWith('/admin/contact'),        label: 'Boîte contact' },
+  { test: (p) => p.startsWith('/admin/questionnaires'), label: 'Questionnaires' },
   { test: (p) => p.startsWith('/admin/reglages'),       label: 'Réglages' },
 ]
 

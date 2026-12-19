@@ -231,6 +231,7 @@ Disallow: /admin
 Disallow: /admin/*
 Disallow: /api/
 Disallow: /p/
+Disallow: /q/
 
 Sitemap: {$base}/sitemap.xml
 TXT;
