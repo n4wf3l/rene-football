@@ -22,6 +22,7 @@
     "news": "Nieuws",
     "about": "Over ons",
     "contact": "Contact",
+    "support": "Begeleiding",
     "adminLogin": "Agentschap-portaal",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -870,6 +871,120 @@
       "bodyPost": "aanvraag is in onze mailbox aangekomen. Ons team behandelt elke aanvraag persoonlijk, we prioriteren op basis van urgentie en profiel.",
       "resetCta": "Een andere aanvraag versturen",
       "homeCta": "Terug naar home"
+    }
+  },
+  "support": {
+    "seo": {
+      "title": "Begeleiding van jonge spelers",
+      "description": "Drie begeleidingsformules voor jonge spelers en hun families: sportieve opvolging, loopbaanadvies en contacten met clubs."
+    },
+    "hero": {
+      "eyebrow": "Begeleiding",
+      "title": "Een echt kader om te groeien, voordat je prof wordt.",
+      "paragraph": "Voor jonge spelers en hun families die serieus begeleid willen worden: evaluaties, loopbaanadvies en contacten met clubs. Drie formules, afhankelijk van de gewenste begeleiding.",
+      "cta": "Bekijk de formules"
+    },
+    "plans": {
+      "eyebrow": "De formules",
+      "title": "Kies het niveau van begeleiding",
+      "recommended": "Aanbevolen",
+      "onRequest": "Op aanvraag",
+      "choose": "Kies {{name}}",
+      "chosen": "Formule gekozen"
+    },
+    "period": {
+      "month": "/ maand",
+      "season": "/ seizoen",
+      "year": "/ jaar",
+      "once": "eenmalige betaling"
+    },
+    "steps": {
+      "1": {
+        "title": "U stuurt de aanvraag",
+        "body": "Het formulier duurt twee minuten. Bij het versturen wordt niets aangerekend."
+      },
+      "2": {
+        "title": "Wij bekijken het profiel",
+        "body": "We bekijken het parcours en de video's en bellen u in de dagen daarna."
+      },
+      "3": {
+        "title": "We leggen het kader vast",
+        "body": "Als we de speler kunnen helpen, stellen we een eerste afspraak en de voorwaarden van de formule voor."
+      }
+    },
+    "form": {
+      "eyebrow": "Inschrijving",
+      "title": "Begeleiding aanvragen",
+      "intro": "Elke aanvraag wordt door het agentschap gelezen. We antwoorden per e-mail of telefoon voordat er iets wordt afgesproken.",
+      "steps": {
+        "plan": "Formule",
+        "player": "Speler",
+        "contact": "Contactgegevens"
+      },
+      "stepOf": "Stap {{current}} van {{total}}",
+      "optional": "optioneel",
+      "plan": {
+        "label": "Gewenste formule"
+      },
+      "who": {
+        "label": "Wie vult dit formulier in?",
+        "self": "Ik ben de speler",
+        "guardian": "Ik ben ouder of voogd",
+        "minorHint": "Voor een speler jonger dan 18 moet de aanvraag van een ouder of voogd komen."
+      },
+      "relation": {
+        "label": "Uw band met de speler",
+        "parent": "Ouder",
+        "tutor": "Wettelijke voogd",
+        "other": "Ander familielid"
+      },
+      "fields": {
+        "firstName": "Voornaam van de speler",
+        "lastName": "Achternaam van de speler",
+        "dob": "Geboortedatum",
+        "nationality": "Nationaliteit",
+        "club": "Huidige club",
+        "position": "Positie",
+        "video": "Link naar een video",
+        "videoHint": "YouTube, Vimeo, Drive… wedstrijden of hoogtepunten.",
+        "message": "Iets toe te voegen?",
+        "contactName": "Uw naam",
+        "contactNameGuardian": "Naam van de ouder of voogd",
+        "email": "E-mail",
+        "phone": "Telefoon"
+      },
+      "datePlaceholder": "dd/mm/jjjj",
+      "minorSwitch": "De speler is jonger dan 18: de aanvraag moet door een ouder of voogd gebeuren.",
+      "summary": "Formule {{plan}} voor {{player}}.",
+      "consent": "Ik ga ermee akkoord dat Rene Football deze gegevens gebruikt om de aanvraag te bekijken en mij te contacteren, zoals uitgelegd in het",
+      "consentLink": "privacybeleid",
+      "guardianConsent": "Ik bevestig dat ik de ouder of wettelijke voogd van de speler ben en deze aanvraag toesta.",
+      "next": "Doorgaan",
+      "back": "Terug",
+      "submit": "Aanvraag versturen",
+      "sending": "Versturen…"
+    },
+    "errors": {
+      "required": "Dit veld is verplicht.",
+      "plan": "Kies een formule.",
+      "email": "Ongeldig e-mailadres.",
+      "url": "Ongeldige link: hij moet met http beginnen.",
+      "dob": "Ongeldige geboortedatum.",
+      "minor": "Voor een minderjarige moet de aanvraag door een ouder of voogd gebeuren.",
+      "consent": "Ga akkoord om de aanvraag te versturen.",
+      "guardianConsent": "Bevestig uw toestemming.",
+      "check": "Controleer de aangeduide velden.",
+      "submitFailed": "De aanvraag kon niet worden verstuurd. Probeer opnieuw of schrijf ons.",
+      "throttled": "Te veel aanvragen verstuurd. Probeer het over een minuut opnieuw."
+    },
+    "toast": {
+      "sent": "Aanvraag verstuurd."
+    },
+    "success": {
+      "title": "Aanvraag verstuurd",
+      "body": "Bedankt. We bekijken het profiel van {{name}} en nemen de komende dagen per e-mail of telefoon contact met u op.",
+      "again": "Nog een aanvraag versturen",
+      "home": "Terug naar de startpagina"
     }
   }
 }

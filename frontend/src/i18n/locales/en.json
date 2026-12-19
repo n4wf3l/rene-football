@@ -22,6 +22,7 @@
     "news": "News",
     "about": "About",
     "contact": "Contact",
+    "support": "Player support",
     "adminLogin": "Agency portal",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -870,6 +871,120 @@
       "bodyPost": "request has landed in our inbox. Our team handles every request personally — we prioritise based on urgency and profile.",
       "resetCta": "Send another request",
       "homeCta": "Back to home"
+    }
+  },
+  "support": {
+    "seo": {
+      "title": "Support for young players",
+      "description": "Three support plans for young players and their families: football follow-up, career advice and introductions to clubs."
+    },
+    "hero": {
+      "eyebrow": "Player support",
+      "title": "A real framework to grow, before signing pro.",
+      "paragraph": "For young players and their families who want serious guidance: progress reviews, career advice and introductions to clubs. Three plans, depending on the level of support you need.",
+      "cta": "See the plans"
+    },
+    "plans": {
+      "eyebrow": "The plans",
+      "title": "Choose your level of support",
+      "recommended": "Recommended",
+      "onRequest": "On request",
+      "choose": "Choose {{name}}",
+      "chosen": "Plan selected"
+    },
+    "period": {
+      "month": "/ month",
+      "season": "/ season",
+      "year": "/ year",
+      "once": "one-off payment"
+    },
+    "steps": {
+      "1": {
+        "title": "You send the request",
+        "body": "The form takes two minutes. Nothing is charged when you send it."
+      },
+      "2": {
+        "title": "We review the profile",
+        "body": "We look at the player's background and videos, then call you within a few days."
+      },
+      "3": {
+        "title": "We agree on the framework",
+        "body": "If we can help the player, we suggest a first meeting and the terms of the plan."
+      }
+    },
+    "form": {
+      "eyebrow": "Sign-up",
+      "title": "Request support",
+      "intro": "Every request is read by the agency. We get back to you by email or phone before any commitment.",
+      "steps": {
+        "plan": "Plan",
+        "player": "Player",
+        "contact": "Contact details"
+      },
+      "stepOf": "Step {{current}} of {{total}}",
+      "optional": "optional",
+      "plan": {
+        "label": "Preferred plan"
+      },
+      "who": {
+        "label": "Who is filling in this form?",
+        "self": "I am the player",
+        "guardian": "I am a parent or guardian",
+        "minorHint": "For a player under 18, the request must come from a parent or guardian."
+      },
+      "relation": {
+        "label": "Your relationship to the player",
+        "parent": "Parent",
+        "tutor": "Legal guardian",
+        "other": "Other relative"
+      },
+      "fields": {
+        "firstName": "Player's first name",
+        "lastName": "Player's last name",
+        "dob": "Date of birth",
+        "nationality": "Nationality",
+        "club": "Current club",
+        "position": "Position",
+        "video": "Link to a video",
+        "videoHint": "YouTube, Vimeo, Drive… matches or highlights.",
+        "message": "Anything to add?",
+        "contactName": "Your name",
+        "contactNameGuardian": "Parent or guardian's name",
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "datePlaceholder": "dd/mm/yyyy",
+      "minorSwitch": "The player is under 18: the request must be made by a parent or guardian.",
+      "summary": "{{plan}} plan for {{player}}.",
+      "consent": "I agree that Rene Football may use this information to review the request and contact me, as explained in the",
+      "consentLink": "privacy policy",
+      "guardianConsent": "I confirm that I am the player's parent or legal guardian and that I authorise this request.",
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Send the request",
+      "sending": "Sending…"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "plan": "Choose a plan.",
+      "email": "Invalid email address.",
+      "url": "Invalid link: it must start with http.",
+      "dob": "Invalid date of birth.",
+      "minor": "For a minor, the request must be made by a parent or guardian.",
+      "consent": "Please agree in order to send the request.",
+      "guardianConsent": "Please confirm your authorisation.",
+      "check": "Please check the highlighted fields.",
+      "submitFailed": "The request could not be sent. Try again or write to us.",
+      "throttled": "Too many requests sent. Try again in a minute."
+    },
+    "toast": {
+      "sent": "Request sent."
+    },
+    "success": {
+      "title": "Request sent",
+      "body": "Thank you. We are reviewing {{name}}'s profile and will get back to you by email or phone in the coming days.",
+      "again": "Send another request",
+      "home": "Back to home"
     }
   }
 }

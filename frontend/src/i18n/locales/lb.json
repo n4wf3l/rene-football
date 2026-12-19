@@ -22,6 +22,7 @@
     "news": "Aktualitéit",
     "about": "Iwwer eis",
     "contact": "Kontakt",
+    "support": "Begleedung",
     "adminLogin": "Agence-Beräich",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -870,6 +871,120 @@
       "bodyPost": "Ufro ass an eiser Boîte ukomm. Eis Ekipp behandelt all Ufro perséinlech, mir priorisréieren no Dringlechkeet a Profil.",
       "resetCta": "Eng aner Ufro schécken",
       "homeCta": "Zréck op d'Haaptsäit"
+    }
+  },
+  "support": {
+    "seo": {
+      "title": "Begleedung vu jonke Spiller",
+      "description": "Dräi Begleedungsformelen fir jonk Spiller an hir Familljen: sportlech Betreiung, Karriärberodung a Kontakter mat Veräiner."
+    },
+    "hero": {
+      "eyebrow": "Begleedung",
+      "title": "E richtege Kader fir sech ze entwéckelen, ier een Profi gëtt.",
+      "paragraph": "Fir jonk Spiller an hir Familljen, déi sérieux betreit wëlle ginn: Bilanen, Karriärberodung a Kontakter mat Veräiner. Dräi Formelen, jee no der gewënschter Begleedung.",
+      "cta": "Formele kucken"
+    },
+    "plans": {
+      "eyebrow": "D'Formelen",
+      "title": "Wielt den Niveau vun der Begleedung",
+      "recommended": "Recommandéiert",
+      "onRequest": "Op Ufro",
+      "choose": "{{name}} wielen",
+      "chosen": "Formel gewielt"
+    },
+    "period": {
+      "month": "/ Mount",
+      "season": "/ Saison",
+      "year": "/ Joer",
+      "once": "eemol Bezuelung"
+    },
+    "steps": {
+      "1": {
+        "title": "Dir schéckt d'Ufro",
+        "body": "De Formulaire dauert zwou Minutten. Beim Schécke gëtt näischt verrechent."
+      },
+      "2": {
+        "title": "Mir kucken de Profil",
+        "body": "Mir kucken de Parcours an d'Videoen, a ruffen Iech an den Deeg drop un."
+      },
+      "3": {
+        "title": "Mir leeën de Kader fest",
+        "body": "Wa mir dem Spiller hëllefe kënnen, proposéiere mir en éischte Rendez-vous an d'Konditioune vun der Formel."
+      }
+    },
+    "form": {
+      "eyebrow": "Umeldung",
+      "title": "Eng Begleedung ufroen",
+      "intro": "All Ufro gëtt vun der Agence gelies. Mir äntweren Iech per E-Mail oder Telefon, ier eppes ofgemaach gëtt.",
+      "steps": {
+        "plan": "Formel",
+        "player": "Spiller",
+        "contact": "Kontaktdaten"
+      },
+      "stepOf": "Schrëtt {{current}} vun {{total}}",
+      "optional": "fakultativ",
+      "plan": {
+        "label": "Gewënscht Formel"
+      },
+      "who": {
+        "label": "Wien fëllt dëse Formulaire aus?",
+        "self": "Ech sinn de Spiller",
+        "guardian": "Ech sinn Elterendeel oder Tuteur",
+        "minorHint": "Fir e Spiller ënner 18 Joer muss d'Ufro vun engem Elterendeel oder Tuteur kommen."
+      },
+      "relation": {
+        "label": "Är Relatioun zum Spiller",
+        "parent": "Elterendeel",
+        "tutor": "Legalen Tuteur",
+        "other": "Aner Bezuchspersoun"
+      },
+      "fields": {
+        "firstName": "Virnumm vum Spiller",
+        "lastName": "Familljennumm vum Spiller",
+        "dob": "Gebuertsdatum",
+        "nationality": "Nationalitéit",
+        "club": "Aktuelle Veräin",
+        "position": "Positioun",
+        "video": "Link op e Video",
+        "videoHint": "YouTube, Vimeo, Drive… Matcher oder Highlights.",
+        "message": "Wëllt Dir nach eppes bäifügen?",
+        "contactName": "Ären Numm",
+        "contactNameGuardian": "Numm vum Elterendeel oder Tuteur",
+        "email": "E-Mail",
+        "phone": "Telefon"
+      },
+      "datePlaceholder": "dd/mm/yyyy",
+      "minorSwitch": "De Spiller ass ënner 18: d'Ufro muss vun engem Elterendeel oder Tuteur gemaach ginn.",
+      "summary": "Formel {{plan}} fir {{player}}.",
+      "consent": "Ech sinn d'accord, datt Rene Football dës Informatioune benotzt, fir d'Ufro ze kucken a mech ze kontaktéieren, wéi an der",
+      "consentLink": "Dateschutzerklärung erkläert",
+      "guardianConsent": "Ech confirméieren, datt ech Elterendeel oder legalen Tuteur vum Spiller sinn an dës Ufro erlaben.",
+      "next": "Weider",
+      "back": "Zréck",
+      "submit": "Ufro schécken",
+      "sending": "Gëtt geschéckt…"
+    },
+    "errors": {
+      "required": "Dëst Feld ass obligatoresch.",
+      "plan": "Wielt eng Formel.",
+      "email": "Ongëlteg E-Mail-Adress.",
+      "url": "Ongëltege Link: e muss mat http ufänken.",
+      "dob": "Ongëltegt Gebuertsdatum.",
+      "minor": "Fir e Mannerjäregen muss d'Ufro vun engem Elterendeel oder Tuteur gemaach ginn.",
+      "consent": "Sidd w.e.g. d'accord, fir d'Ufro ze schécken.",
+      "guardianConsent": "Confirméiert w.e.g. Är Erlaabnis.",
+      "check": "Kontrolléiert w.e.g. déi markéiert Felder.",
+      "submitFailed": "D'Ufro konnt net geschéckt ginn. Probéiert nach eng Kéier oder schreift eis.",
+      "throttled": "Ze vill Ufroen. Probéiert et an enger Minutt nach eng Kéier."
+    },
+    "toast": {
+      "sent": "Ufro geschéckt."
+    },
+    "success": {
+      "title": "Ufro geschéckt",
+      "body": "Merci. Mir kucken de Profil vu(n) {{name}} a mellen eis an den nächsten Deeg per E-Mail oder Telefon.",
+      "again": "Nach eng Ufro schécken",
+      "home": "Zréck op d'Haaptsäit"
     }
   }
 }

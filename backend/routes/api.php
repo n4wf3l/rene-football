@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Admin\AdminContactSubmissionController;
 use App\Http\Controllers\Api\Admin\AdminPlayerController;
 use App\Http\Controllers\Api\Admin\AdminPresentationController;
 use App\Http\Controllers\Api\Admin\AdminStaffController;
+use App\Http\Controllers\Api\Admin\AdminSupportController;
 use App\Http\Controllers\Api\Admin\Scouting\ClubDnaProfileController as ScoutingClubDnaProfileController;
 use App\Http\Controllers\Api\Admin\Scouting\FootballMatchController;
 use App\Http\Controllers\Api\Admin\Scouting\PlayerAliasController as ScoutingPlayerAliasController;
@@ -40,6 +41,7 @@ use App\Http\Controllers\Api\PlayerController;
 use App\Http\Controllers\Api\PresentationController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StaffController;
+use App\Http\Controllers\Api\SupportController;
 use App\Http\Controllers\Api\TrackController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +78,11 @@ Route::get('/presentations/{token}/meta',          [PresentationController::clas
 // far above any human browsing pace.
 Route::post('/track/view', [TrackController::class, 'view'])
     ->middleware('throttle:60,1');
+
+// Paid support ("accompagnement"): active plans + sign-up requests.
+Route::get('/support/plans', [SupportController::class, 'plans']);
+Route::post('/support/applications', [SupportController::class, 'apply'])
+    ->middleware('throttle:5,1');
 
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:5,1');
@@ -163,6 +170,13 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
         Route::delete('/members/{member}',           [AdminMemberController::class, 'destroy']);
         Route::post('/members/{member}/invitation',  [AdminMemberController::class, 'invite']);
     });
+
+    // Paid support: sign-up requests and the formulas of /accompagnement.
+    Route::get('/support/applications',                  [AdminSupportController::class, 'applications']);
+    Route::patch('/support/applications/{application}',  [AdminSupportController::class, 'updateApplication']);
+    Route::delete('/support/applications/{application}', [AdminSupportController::class, 'destroyApplication']);
+    Route::get('/support/plans',                         [AdminSupportController::class, 'plans']);
+    Route::put('/support/plans',                         [AdminSupportController::class, 'updatePlans']);
 
     // Public contact wizard inbox (audience-typed submissions).
     Route::get('/contact-submissions',                       [AdminContactSubmissionController::class, 'index']);

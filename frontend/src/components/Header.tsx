@@ -20,11 +20,12 @@ import { useAuth } from '../auth/AuthContext'
 import { useHasDarkHero } from '../hooks/useDarkHero'
 import { usePublicPlayers, pickShowcase } from '../lib/usePublicPlayers'
 import { playerImage } from '../lib/playerImage'
+import { useAppSettings } from '../lib/useAppSettings'
 
 interface NavItem {
   to: string
   /** i18next key resolved on render — labels swap live when the user picks a language. */
-  labelKey: 'nav.home' | 'nav.players' | 'nav.news' | 'nav.about'
+  labelKey: 'nav.home' | 'nav.players' | 'nav.news' | 'nav.about' | 'nav.support'
   end?: boolean
 }
 
@@ -36,6 +37,9 @@ const NAV: NavItem[] = [
   // Contact is intentionally omitted here: it is rendered as a CTA button
   // in the right cluster (see the Contact variants below the mega-menu).
 ]
+
+/** Shown once the agency switches on a support formula in the admin. */
+const SUPPORT_NAV: NavItem = { to: '/accompagnement', labelKey: 'nav.support' }
 
 /*
  * Solid dark Contact CTA - same DNA as the hero's "Découvrir nos joueurs"
@@ -304,6 +308,8 @@ function Header() {
   const location = useLocation()
   const { isAuthenticated, user } = useAuth()
   const isAdmin = isAuthenticated && Boolean(user?.is_admin)
+  const { settings } = useAppSettings()
+  const navItems = settings.features?.support ? [...NAV, SUPPORT_NAV] : NAV
   const isDark = useIsDark()
   const adminLabel = isAdmin ? t('nav.adminDashboard') : t('nav.adminLogin')
   // When a page opts in via useDarkHero() we treat the navbar as if we were
@@ -414,7 +420,7 @@ function Header() {
             className="hidden md:flex items-center gap-0.5 relative"
             onMouseLeave={() => setHovered(null)}
           >
-            {NAV.map((item) => {
+            {navItems.map((item) => {
               const isActive = item.end
                 ? location.pathname === item.to
                 : location.pathname.startsWith(item.to)
@@ -574,7 +580,7 @@ function Header() {
               style={{ transformOrigin: 'top center' }}
             >
               <ul className="px-3 py-3 flex flex-col">
-                {NAV.map((item) => (
+                {navItems.map((item) => (
                   <li key={item.to}>
                     <NavLink
                       to={item.to}

@@ -22,6 +22,7 @@
     "news": "Actualités",
     "about": "À propos",
     "contact": "Contact",
+    "support": "Accompagnement",
     "adminLogin": "Espace agence",
     "adminDashboard": "Tableau de bord",
     "mobile": {
@@ -834,6 +835,120 @@
       "bodyPost": "est arrivé dans notre boîte. Notre équipe traite chaque demande personnellement, nous priorisons selon l'urgence et le profil.",
       "resetCta": "Envoyer une autre demande",
       "homeCta": "Retour à l'accueil"
+    }
+  },
+  "support": {
+    "seo": {
+      "title": "Accompagnement des jeunes joueurs",
+      "description": "Trois formules d'accompagnement pour les jeunes joueurs et leurs familles : suivi sportif, conseils de carrière et mise en relation avec les clubs."
+    },
+    "hero": {
+      "eyebrow": "Accompagnement",
+      "title": "Un vrai cadre pour progresser, avant de signer pro.",
+      "paragraph": "Pour les jeunes joueurs et leurs familles qui veulent être suivis sérieusement : bilans, conseils de carrière et mise en relation avec les clubs. Trois formules, selon le niveau d'accompagnement souhaité.",
+      "cta": "Voir les formules"
+    },
+    "plans": {
+      "eyebrow": "Les formules",
+      "title": "Choisissez le niveau d'accompagnement",
+      "recommended": "Recommandée",
+      "onRequest": "Sur demande",
+      "choose": "Choisir {{name}}",
+      "chosen": "Formule choisie"
+    },
+    "period": {
+      "month": "/ mois",
+      "season": "/ saison",
+      "year": "/ an",
+      "once": "paiement unique"
+    },
+    "steps": {
+      "1": {
+        "title": "Vous envoyez la demande",
+        "body": "Le formulaire prend deux minutes. Rien n'est facturé à l'envoi."
+      },
+      "2": {
+        "title": "On étudie le profil",
+        "body": "On regarde le parcours et les vidéos, puis on vous appelle dans les jours qui suivent."
+      },
+      "3": {
+        "title": "On fixe le cadre",
+        "body": "Si on peut aider le joueur, on vous propose un premier rendez-vous et les modalités de la formule."
+      }
+    },
+    "form": {
+      "eyebrow": "Inscription",
+      "title": "Demander un accompagnement",
+      "intro": "Chaque demande est lue par l'agence. On vous répond par email ou par téléphone avant tout engagement.",
+      "steps": {
+        "plan": "Formule",
+        "player": "Joueur",
+        "contact": "Coordonnées"
+      },
+      "stepOf": "Étape {{current}} sur {{total}}",
+      "optional": "facultatif",
+      "plan": {
+        "label": "Formule souhaitée"
+      },
+      "who": {
+        "label": "Qui remplit ce formulaire ?",
+        "self": "Je suis le joueur",
+        "guardian": "Je suis parent ou tuteur",
+        "minorHint": "Pour un joueur de moins de 18 ans, la demande doit venir d'un parent ou d'un tuteur."
+      },
+      "relation": {
+        "label": "Votre lien avec le joueur",
+        "parent": "Parent",
+        "tutor": "Tuteur légal",
+        "other": "Autre proche"
+      },
+      "fields": {
+        "firstName": "Prénom du joueur",
+        "lastName": "Nom du joueur",
+        "dob": "Date de naissance",
+        "nationality": "Nationalité",
+        "club": "Club actuel",
+        "position": "Poste",
+        "video": "Lien vers une vidéo",
+        "videoHint": "YouTube, Vimeo, Drive… des matchs ou des temps forts.",
+        "message": "Quelque chose à ajouter ?",
+        "contactName": "Votre nom",
+        "contactNameGuardian": "Nom du parent ou tuteur",
+        "email": "Email",
+        "phone": "Téléphone"
+      },
+      "datePlaceholder": "jj/mm/aaaa",
+      "minorSwitch": "Le joueur a moins de 18 ans : la demande doit être faite par un parent ou un tuteur.",
+      "summary": "Formule {{plan}} pour {{player}}.",
+      "consent": "J'accepte que Rene Football utilise ces informations pour étudier la demande et me recontacter, comme expliqué dans la",
+      "consentLink": "politique de confidentialité",
+      "guardianConsent": "Je confirme être le parent ou le tuteur légal du joueur et autoriser cette demande.",
+      "next": "Continuer",
+      "back": "Retour",
+      "submit": "Envoyer la demande",
+      "sending": "Envoi…"
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "plan": "Choisissez une formule.",
+      "email": "Adresse email invalide.",
+      "url": "Lien invalide : il doit commencer par http.",
+      "dob": "Date de naissance invalide.",
+      "minor": "Pour un joueur mineur, la demande doit être faite par un parent ou un tuteur.",
+      "consent": "Merci d'accepter pour envoyer la demande.",
+      "guardianConsent": "Merci de confirmer votre autorisation.",
+      "check": "Vérifiez les champs indiqués.",
+      "submitFailed": "La demande n'a pas pu être envoyée. Réessayez ou écrivez-nous.",
+      "throttled": "Trop de demandes envoyées. Réessayez dans une minute."
+    },
+    "toast": {
+      "sent": "Demande envoyée."
+    },
+    "success": {
+      "title": "Demande envoyée",
+      "body": "Merci. On étudie le profil de {{name}} et on revient vers vous par email ou par téléphone dans les prochains jours.",
+      "again": "Envoyer une autre demande",
+      "home": "Retour à l'accueil"
     }
   }
 }

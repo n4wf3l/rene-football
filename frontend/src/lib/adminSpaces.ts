@@ -1,11 +1,11 @@
 /**
  * The back-office has two spaces: running the agency's website ("Site") and
- * the sporting work ("Sportif": data analysis, scouting, research). Each has
+ * the sporting work ("Sportif": data analysis, scouting, research, support). Each has
  * its own menu; URLs stay the same, the space follows the page.
  */
 export type AdminSpace = 'site' | 'sport'
 
-const SPORT_PREFIXES = ['/admin/sportif', '/admin/analyse', '/admin/scouting', '/admin/recherche']
+const SPORT_PREFIXES = ['/admin/sportif', '/admin/analyse', '/admin/scouting', '/admin/recherche', '/admin/accompagnement']
 
 export const SPACE_HOME: Record<AdminSpace, string> = {
   site: '/admin',

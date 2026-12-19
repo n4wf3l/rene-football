@@ -30,6 +30,8 @@ export interface PublicSettings {
   contact: PublicContact
   legal: PublicLegal
   appearance: PublicAppearance
+  /** Sections the agency has switched on (absent on older API answers). */
+  features?: { support: boolean }
 }
 
 /** Raw admin view — includes empty/null URLs so the form can bind directly. */
