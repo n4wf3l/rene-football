@@ -986,5 +986,45 @@
       "again": "Nach eng Ufro schécken",
       "home": "Zréck op d'Haaptsäit"
     }
+  },
+  "questionnaire": {
+    "seoTitle": "Private Questionnaire",
+    "code": {
+      "eyebrow": "Private Questionnaire",
+      "for": "Fir {{name}}",
+      "label": "Zougangscode",
+      "hint": "De Code mat 6 Zeechen, deen Dir mat dësem Link kritt hutt.",
+      "submit": "Questionnaire opmaachen",
+      "opening": "Gëtt opgemaach…",
+      "wrong": "Dëse Code stëmmt net.",
+      "tooMany": "Ze vill Versich. Probéiert et an enger Minutt nach eng Kéier."
+    },
+    "gone": {
+      "title": "Link net fonnt",
+      "hint": "Dëse Questionnaire gëtt et net oder e gouf geläscht."
+    },
+    "error": "De Questionnaire konnt net geluede ginn.",
+    "backToSite": "Zréck op de Site",
+    "sections": "Deeler vum Questionnaire",
+    "progress": "{{done}} / {{total}} Froen beäntwert",
+    "maxChoices": "{{count}} / {{max}} Choixen",
+    "autosave": "Är Äntwerte ginn no an no gespäichert.",
+    "saving": "Gëtt gespäichert…",
+    "saved": "Gespäichert",
+    "saveFailed": "Net gespäichert. Neie Versuch bei der nächster Ännerung.",
+    "send": "Meng Äntwerte schécken",
+    "sendAgain": "Nach eng Kéier schécken",
+    "sending": "Gëtt geschéckt…",
+    "sentBanner": "Geschéckt de {{date}}. Är Ännerunge bleiwe gespäichert; schéckt nach eng Kéier fir eis Bescheed ze soen.",
+    "sent": {
+      "title": "Merci, et ass geschéckt.",
+      "body": "Är Choixe sinn als Lëscht vun deem, wat ze entwéckelen ass, bei eis ukomm. Dëse Link bleift op: Dir kënnt Är Äntwerten nach änneren.",
+      "edit": "Meng Äntwerten änneren"
+    },
+    "toast": {
+      "sent": "Äntwerte geschéckt. Merci!",
+      "sendFailed": "Schécken huet net geklappt. Probéiert nach eng Kéier.",
+      "saveFailed": "Är lescht Äntwerte konnten net gespäichert ginn."
+    }
   }
 }

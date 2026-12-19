@@ -950,5 +950,45 @@
       "again": "Envoyer une autre demande",
       "home": "Retour à l'accueil"
     }
+  },
+  "questionnaire": {
+    "seoTitle": "Questionnaire privé",
+    "code": {
+      "eyebrow": "Questionnaire privé",
+      "for": "Pour {{name}}",
+      "label": "Code d'accès",
+      "hint": "Le code à 6 caractères reçu avec ce lien.",
+      "submit": "Ouvrir le questionnaire",
+      "opening": "Ouverture…",
+      "wrong": "Ce code ne correspond pas.",
+      "tooMany": "Trop d'essais. Réessayez dans une minute."
+    },
+    "gone": {
+      "title": "Lien introuvable",
+      "hint": "Ce questionnaire n'existe pas ou a été supprimé."
+    },
+    "error": "Impossible de charger le questionnaire.",
+    "backToSite": "Retour au site",
+    "sections": "Parties du questionnaire",
+    "progress": "{{done}} / {{total}} questions répondues",
+    "maxChoices": "{{count}} / {{max}} choix",
+    "autosave": "Vos réponses sont enregistrées au fur et à mesure.",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "saveFailed": "Pas enregistré. Nouvel essai à la prochaine modification.",
+    "send": "Envoyer mes réponses",
+    "sendAgain": "Renvoyer",
+    "sending": "Envoi…",
+    "sentBanner": "Envoyé le {{date}}. Vos modifications restent enregistrées ; renvoyez pour nous prévenir.",
+    "sent": {
+      "title": "Merci, c'est envoyé.",
+      "body": "Vos choix nous sont arrivés sous forme de liste de ce qu'il faut développer. Ce lien reste ouvert : vous pouvez encore modifier vos réponses.",
+      "edit": "Modifier mes réponses"
+    },
+    "toast": {
+      "sent": "Réponses envoyées. Merci !",
+      "sendFailed": "L'envoi n'a pas marché. Réessayez.",
+      "saveFailed": "Vos dernières réponses n'ont pas pu être enregistrées."
+    }
   }
 }

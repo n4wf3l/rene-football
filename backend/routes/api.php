@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Admin\AdminBenchmarkController;
 use App\Http\Controllers\Api\Admin\AdminContactSubmissionController;
 use App\Http\Controllers\Api\Admin\AdminPlayerController;
 use App\Http\Controllers\Api\Admin\AdminPresentationController;
+use App\Http\Controllers\Api\Admin\AdminQuestionnaireController;
 use App\Http\Controllers\Api\Admin\AdminStaffController;
 use App\Http\Controllers\Api\Admin\AdminSupportController;
 use App\Http\Controllers\Api\Admin\Scouting\ClubDnaProfileController as ScoutingClubDnaProfileController;
@@ -39,6 +40,7 @@ use App\Http\Controllers\Api\PartnerController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\PlayerController;
 use App\Http\Controllers\Api\PresentationController;
+use App\Http\Controllers\Api\QuestionnaireController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StaffController;
 use App\Http\Controllers\Api\SupportController;
@@ -77,6 +79,14 @@ Route::get('/presentations/{token}/meta',          [PresentationController::clas
 // Anonymous page-view counter (see TrackController). 60 hits/min per IP is
 // far above any human browsing pace.
 Route::post('/track/view', [TrackController::class, 'view'])
+    ->middleware('throttle:60,1');
+
+// Private questionnaires (/q/{token}): questions and answers need the code.
+// 10 code tries a minute per address; saving happens as the person ticks.
+Route::get('/questionnaires/{token}', [QuestionnaireController::class, 'show']);
+Route::post('/questionnaires/{token}/open', [QuestionnaireController::class, 'open'])
+    ->middleware('throttle:10,1');
+Route::post('/questionnaires/{token}/answers', [QuestionnaireController::class, 'save'])
     ->middleware('throttle:60,1');
 
 // Paid support ("accompagnement"): active plans + sign-up requests.
@@ -170,6 +180,12 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
         Route::delete('/members/{member}',           [AdminMemberController::class, 'destroy']);
         Route::post('/members/{member}/invitation',  [AdminMemberController::class, 'invite']);
     });
+
+    // Private questionnaires: link + code to send, answers as a brief.
+    Route::get('/questionnaires',                    [AdminQuestionnaireController::class, 'index']);
+    Route::post('/questionnaires',                   [AdminQuestionnaireController::class, 'store']);
+    Route::post('/questionnaires/{questionnaire}/code', [AdminQuestionnaireController::class, 'resetCode']);
+    Route::delete('/questionnaires/{questionnaire}', [AdminQuestionnaireController::class, 'destroy']);
 
     // Paid support: sign-up requests and the formulas of /accompagnement.
     Route::get('/support/applications',                  [AdminSupportController::class, 'applications']);

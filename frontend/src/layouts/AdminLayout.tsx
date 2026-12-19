@@ -16,6 +16,7 @@ import {
   HandHeart,
   House,
   List as ListIcon,
+  ListChecks,
   FilePdf,
   MagnifyingGlass,
   Newspaper,
@@ -71,6 +72,7 @@ const NAV: Record<AdminSpace, AdminNavGroup[]> = {
     ] },
     { title: 'Agence', items: [
       { to: '/admin/contact',  label: 'Contact',  icon: EnvelopeSimple, badgeKey: 'contact' },
+      { to: '/admin/questionnaires', label: 'Questionnaires', icon: ListChecks },
       { to: '/admin/membres',  label: 'Membres',  icon: UserGear, need: 'members' },
       { to: '/admin/reglages', label: 'Réglages', icon: Gear },
     ] },
