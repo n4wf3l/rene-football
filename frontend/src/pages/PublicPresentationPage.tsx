@@ -5,6 +5,7 @@ import { DownloadSimple, FilePdf, Person, User } from '@phosphor-icons/react'
 import { api, ApiError } from '../api/client'
 import { useTranslation } from 'react-i18next'
 import RFLoader from '../components/RFLoader'
+import { intlLocale } from '../i18n/intlLocale'
 
 /**
  * Public landing page for a shared presentation link.
@@ -35,7 +36,7 @@ interface Meta {
 function fmtDate(value: string | null, lang = 'fr'): string {
   if (!value) return ''
   const d = new Date(value)
-  return isNaN(d.getTime()) ? '' : d.toLocaleDateString(lang, { day: '2-digit', month: 'long', year: 'numeric' })
+  return isNaN(d.getTime()) ? '' : d.toLocaleDateString(intlLocale(lang), { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
 export default function PublicPresentationPage() {

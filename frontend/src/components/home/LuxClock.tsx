@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { intlLocale } from '../../i18n/intlLocale'
 
 /** Live local time at the agency's base (Europe/Luxembourg). */
 function LuxClockBase() {
@@ -11,7 +12,7 @@ function LuxClockBase() {
     return () => clearInterval(id)
   }, [])
 
-  const time = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+  const time = new Intl.DateTimeFormat(intlLocale(i18n.resolvedLanguage), {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'Europe/Luxembourg',

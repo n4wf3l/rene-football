@@ -15,6 +15,7 @@ import type {
   QuestionnaireMeta,
   QuestionnaireOpen,
 } from '../types/questionnaire'
+import { intlLocale } from '../i18n/intlLocale'
 
 /**
  * Private questionnaire (/q/:token), sent with a code. The person ticks what
@@ -224,7 +225,7 @@ export default function QuestionnairePage() {
   }
 
   const sentDate = submittedAt
-    ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(submittedAt))
+    ? new Intl.DateTimeFormat(intlLocale(i18n.resolvedLanguage), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(submittedAt))
     : null
 
   if (justSent) {

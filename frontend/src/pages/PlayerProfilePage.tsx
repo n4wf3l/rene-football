@@ -44,6 +44,7 @@ import { heatmapFromPosition, isValidGrid } from '../lib/heatmap'
 import { playerImage } from '../lib/playerImage'
 import { toPublicUrl } from '../lib/publicUrl'
 import { useDarkHero } from '../hooks/useDarkHero'
+import { intlLocale } from '../i18n/intlLocale'
 
 type SectionId =
   | 'identite'
@@ -540,7 +541,7 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
           <div className="ml-auto flex items-center gap-3">
             {freshMatches && (
               <span className="hidden lg:inline font-mono uppercase tracking-[0.18em] text-[0.6rem] text-zinc-500 dark:text-stone-400 whitespace-nowrap">
-                {t('playerProfile.stickyNav.summary', { matches: player.matches_played, minutes: player.minutes_played.toLocaleString(i18n.resolvedLanguage) })}
+                {t('playerProfile.stickyNav.summary', { matches: player.matches_played, minutes: player.minutes_played.toLocaleString(intlLocale(i18n.resolvedLanguage)) })}
               </span>
             )}
             <a
@@ -698,7 +699,7 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
                   {t('playerProfile.season.playVolume')}
                 </div>
                 <div className="mt-4 font-mono text-4xl lg:text-5xl tabular-nums text-stone-50">
-                  {player.minutes_played.toLocaleString(i18n.resolvedLanguage)}
+                  {player.minutes_played.toLocaleString(intlLocale(i18n.resolvedLanguage))}
                   <span className="text-stone-400 text-2xl ml-1">min</span>
                 </div>
                 <div className="mt-2 text-sm text-stone-400">
@@ -921,7 +922,7 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
                 <div className="rounded-2xl border border-stone-200/80 dark:border-stone-50/10 bg-stone-50/60 dark:bg-zinc-900/40 p-5">
                   <Path size={20} weight="regular" className="text-turf-700 dark:text-turf-300" />
                   <div className="mt-4 font-mono text-3xl tabular-nums text-zinc-950 dark:text-stone-50">
-                    {player.distance_avg_km.toLocaleString(i18n.resolvedLanguage, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                    {player.distance_avg_km.toLocaleString(intlLocale(i18n.resolvedLanguage), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                     <span className="text-stone-400 dark:text-stone-500 text-base ml-1">km</span>
                   </div>
                   <div className="mt-1 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-stone-400">
@@ -944,7 +945,7 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
                 <div className="rounded-2xl border border-stone-200/80 dark:border-stone-50/10 bg-stone-50/60 dark:bg-zinc-900/40 p-5">
                   <Wind size={20} weight="regular" className="text-turf-700 dark:text-turf-300" />
                   <div className="mt-4 font-mono text-3xl tabular-nums text-zinc-950 dark:text-stone-50">
-                    {player.top_speed_kmh.toLocaleString(i18n.resolvedLanguage, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                    {player.top_speed_kmh.toLocaleString(intlLocale(i18n.resolvedLanguage), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                     <span className="text-stone-400 dark:text-stone-500 text-base ml-1">km/h</span>
                   </div>
                   <div className="mt-1 text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-stone-400">

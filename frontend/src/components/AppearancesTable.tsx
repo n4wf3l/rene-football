@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { House, ArrowSquareOut } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import type { Appearance } from '../types/appearance'
+import { intlLocale } from '../i18n/intlLocale'
 
 export interface AppearancesTableProps {
   appearances: Appearance[]
@@ -72,12 +73,12 @@ export default function AppearancesTable({
   withSparkline = true,
 }: AppearancesTableProps) {
   const { t, i18n } = useTranslation()
-  const dateFmt = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+  const dateFmt = new Intl.DateTimeFormat(intlLocale(i18n.resolvedLanguage), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   })
-  const formatRating = (v: number) => v.toLocaleString(i18n.resolvedLanguage, {
+  const formatRating = (v: number) => v.toLocaleString(intlLocale(i18n.resolvedLanguage), {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })

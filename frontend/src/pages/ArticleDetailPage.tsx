@@ -26,13 +26,14 @@ import { playerImage } from '../lib/playerImage'
 import { toPublicUrl } from '../lib/publicUrl'
 import { useDarkHero } from '../hooks/useDarkHero'
 import type { Article, ArticleImage } from '../types/article'
+import { intlLocale } from '../i18n/intlLocale'
 
 interface ArticleResponse { data: Article }
 
 function formatDate(iso: string | null, lang: string | undefined): string {
   if (!iso) return ''
   const d = new Date(iso)
-  return isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+  return isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(intlLocale(lang), { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
 }
 
 interface GalleryProps {
