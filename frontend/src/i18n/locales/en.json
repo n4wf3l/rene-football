@@ -23,6 +23,7 @@
     "about": "About",
     "contact": "Contact",
     "support": "Player support",
+    "clubs": "Clubs",
     "adminLogin": "Agency portal",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -48,7 +49,8 @@
       "representation": "Player representation",
       "contracts": "Contract negotiation",
       "scouting": "Scouting & recruitment",
-      "career": "Career management"
+      "career": "Career management",
+      "clubs": "Club partnerships and development"
     },
     "contact": "Contact",
     "legal": {
@@ -1052,6 +1054,57 @@
       "sent": "Answers sent. Thank you!",
       "sendFailed": "Sending failed. Please try again.",
       "saveFailed": "Your latest answers could not be saved."
+    }
+  },
+  "clubs": {
+    "seo": {
+      "title": "Commercial development and partnerships for clubs",
+      "description": "Renefootball helps football clubs find partners, sponsors and investors, and builds bridges between Europe and Africa."
+    },
+    "hero": {
+      "eyebrow": "Clubs & partnerships",
+      "title": "Commercial development and partnerships for clubs",
+      "paragraph": "Renefootball helps football clubs identify and develop commercial and strategic opportunities by finding partners, sponsors, investors and new national and international collaborations.",
+      "cta": "Talk about your club",
+      "secondary": "Our role"
+    },
+    "network": {
+      "label": "What we look for on behalf of clubs",
+      "items": {
+        "partners": "Partners",
+        "sponsors": "Sponsors",
+        "investors": "Investors",
+        "international": "National and international collaborations"
+      },
+      "europe": "Europe",
+      "africa": "Africa",
+      "bridge": "Commercial bridges between European and African markets."
+    },
+    "role": {
+      "eyebrow": "Our role",
+      "title": "What Renefootball does for your club",
+      "intro": "Our role includes:",
+      "items": {
+        "1": "Identifying investors and commercial partners and introducing them to clubs.",
+        "2": "Finding sponsors and funding opportunities.",
+        "3": "Building strategic partnerships with companies and players in the sports sector.",
+        "4": "Facilitating negotiations and business relationships.",
+        "5": "Identifying sporting and economic development opportunities.",
+        "6": "Creating commercial bridges between European and African markets."
+      }
+    },
+    "facilitator": {
+      "eyebrow": "Facilitator and business introducer",
+      "body": "Thanks to its network of contacts and its knowledge of international football, Renefootball acts as a facilitator and business introducer to help create new opportunities for clubs."
+    },
+    "mission": {
+      "label": "Our mission",
+      "body": "To create strategic connections, build lasting partnerships and generate new opportunities for football clubs."
+    },
+    "cta": {
+      "title": "A partnership project for your club?",
+      "body": "Tell us about your club and what you are looking for: we will get back to you quickly.",
+      "button": "Contact us"
     }
   }
 }

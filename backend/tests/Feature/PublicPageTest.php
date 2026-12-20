@@ -105,6 +105,8 @@ HTML);
     {
         $this->get('/joueurs')->assertOk()->assertSee('<title data-rh="true">Nos joueurs · Rene Football</title>', false);
         $this->get('/a-propos')->assertOk()->assertSee('<title data-rh="true">À propos · Rene Football</title>', false);
+        $this->get('/clubs')->assertOk()->assertSee('<title data-rh="true">Développement commercial et partenariats avec les clubs · Rene Football</title>', false);
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/clubs</loc>', false);
     }
 
     public function test_unknown_or_unpublished_content_is_a_real_404(): void

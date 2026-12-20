@@ -23,6 +23,7 @@
     "about": "Iwwer eis",
     "contact": "Kontakt",
     "support": "Begleedung",
+    "clubs": "Veräiner",
     "adminLogin": "Agence-Beräich",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -48,7 +49,8 @@
       "representation": "Spillervertriedung",
       "contracts": "Kontraktsverhandlungen",
       "scouting": "Scouting & Recrutement",
-      "career": "Karriereplanung"
+      "career": "Karriereplanung",
+      "clubs": "Partnerschaften an Entwécklung vu Veräiner"
     },
     "contact": "Kontakt",
     "legal": {
@@ -1052,6 +1054,57 @@
       "sent": "Äntwerte geschéckt. Merci!",
       "sendFailed": "Schécken huet net geklappt. Probéiert nach eng Kéier.",
       "saveFailed": "Är lescht Äntwerte konnten net gespäichert ginn."
+    }
+  },
+  "clubs": {
+    "seo": {
+      "title": "Kommerziell Entwécklung a Partnerschafte mat Veräiner",
+      "description": "Renefootball hëlleft Fussballveräiner, Partner, Sponsoren an Investisseuren ze fannen, a baut Brécken tëscht Europa an Afrika."
+    },
+    "hero": {
+      "eyebrow": "Veräiner & Partnerschaften",
+      "title": "Kommerziell Entwécklung a Partnerschafte mat Veräiner",
+      "paragraph": "Renefootball begleet Fussballveräiner dobäi, kommerziell a strateegesch Chancen ze erkennen an z’entwéckelen, andeems mir Partner, Sponsoren, Investisseuren an nei national an international Kooperatioune sichen.",
+      "cta": "Iwwer Äre Veräin schwätzen",
+      "secondary": "Eis Roll"
+    },
+    "network": {
+      "label": "Wat mir fir d’Veräiner sichen",
+      "items": {
+        "partners": "Partner",
+        "sponsors": "Sponsoren",
+        "investors": "Investisseuren",
+        "international": "National an international Kooperatiounen"
+      },
+      "europe": "Europa",
+      "africa": "Afrika",
+      "bridge": "Kommerziell Brécke tëscht den europäeschen an afrikanesche Mäert."
+    },
+    "role": {
+      "eyebrow": "Eis Roll",
+      "title": "Wat Renefootball fir Äre Veräin mécht",
+      "intro": "Zu eiser Roll gehéiert ënner anerem:",
+      "items": {
+        "1": "Investisseuren a kommerziell Partner fannen a mat de Veräiner a Kontakt bréngen.",
+        "2": "Sponsoren a Finanzéierungsméiglechkeete sichen.",
+        "3": "Strateegesch Partnerschafte mat Betriber an Acteure vum Sport opbauen.",
+        "4": "Verhandlungen a kommerziell Relatiounen erliichteren.",
+        "5": "Chancen fir déi sportlech a wirtschaftlech Entwécklung erkennen.",
+        "6": "Kommerziell Brécke tëscht den europäeschen an afrikanesche Mäert bauen."
+      }
+    },
+    "facilitator": {
+      "eyebrow": "Vermëttler a Geschäftsvermëttler",
+      "body": "Duerch säin Netzwierk a säi Wëssen iwwer den internationale Fussball trëtt Renefootball als Vermëttler a Geschäftsvermëttler op, fir nei Chancen fir d’Veräiner ze schafen."
+    },
+    "mission": {
+      "label": "Eis Missioun",
+      "body": "Strateegesch Verbindunge schafen, dauerhaft Partnerschafte entwéckelen an nei Chancen fir Fussballveräiner opmaachen."
+    },
+    "cta": {
+      "title": "E Partnerschaftsprojet fir Äre Veräin?",
+      "body": "Stellt eis Äre Veräin vir a sot eis, wat Dir sicht: mir mellen eis séier bei Iech.",
+      "button": "Kontakt ophuelen"
     }
   }
 }

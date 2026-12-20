@@ -23,6 +23,7 @@
     "about": "Über uns",
     "contact": "Kontakt",
     "support": "Begleitung",
+    "clubs": "Vereine",
     "adminLogin": "Agentur-Bereich",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -48,7 +49,8 @@
       "representation": "Spielervertretung",
       "contracts": "Vertragsverhandlungen",
       "scouting": "Scouting & Rekrutierung",
-      "career": "Karriereplanung"
+      "career": "Karriereplanung",
+      "clubs": "Partnerschaften und Vereinsentwicklung"
     },
     "contact": "Kontakt",
     "legal": {
@@ -1052,6 +1054,57 @@
       "sent": "Antworten gesendet. Danke!",
       "sendFailed": "Senden fehlgeschlagen. Bitte erneut versuchen.",
       "saveFailed": "Ihre letzten Antworten konnten nicht gespeichert werden."
+    }
+  },
+  "clubs": {
+    "seo": {
+      "title": "Kommerzielle Entwicklung und Partnerschaften mit Vereinen",
+      "description": "Renefootball unterstützt Fußballvereine bei der Suche nach Partnern, Sponsoren und Investoren und baut Brücken zwischen Europa und Afrika."
+    },
+    "hero": {
+      "eyebrow": "Vereine & Partnerschaften",
+      "title": "Kommerzielle Entwicklung und Partnerschaften mit Vereinen",
+      "paragraph": "Renefootball unterstützt Fußballvereine dabei, kommerzielle und strategische Chancen zu erkennen und zu entwickeln – durch die Suche nach Partnern, Sponsoren, Investoren und neuen nationalen und internationalen Kooperationen.",
+      "cta": "Über Ihren Verein sprechen",
+      "secondary": "Unsere Rolle"
+    },
+    "network": {
+      "label": "Was wir für Vereine suchen",
+      "items": {
+        "partners": "Partner",
+        "sponsors": "Sponsoren",
+        "investors": "Investoren",
+        "international": "Nationale und internationale Kooperationen"
+      },
+      "europe": "Europa",
+      "africa": "Afrika",
+      "bridge": "Kommerzielle Brücken zwischen dem europäischen und dem afrikanischen Markt."
+    },
+    "role": {
+      "eyebrow": "Unsere Rolle",
+      "title": "Was Renefootball für Ihren Verein tut",
+      "intro": "Zu unseren Aufgaben gehört insbesondere:",
+      "items": {
+        "1": "Investoren und Geschäftspartner finden und mit den Vereinen in Kontakt bringen.",
+        "2": "Sponsoren und Finanzierungsmöglichkeiten suchen.",
+        "3": "Strategische Partnerschaften mit Unternehmen und Akteuren des Sports aufbauen.",
+        "4": "Verhandlungen und Geschäftsbeziehungen erleichtern.",
+        "5": "Chancen für die sportliche und wirtschaftliche Entwicklung erkennen.",
+        "6": "Kommerzielle Brücken zwischen dem europäischen und dem afrikanischen Markt schaffen."
+      }
+    },
+    "facilitator": {
+      "eyebrow": "Vermittler und Geschäftsanbahner",
+      "body": "Dank seines Netzwerks und seiner Kenntnis des internationalen Fußballs tritt Renefootball als Vermittler und Geschäftsanbahner auf, um neue Chancen für die Vereine zu schaffen."
+    },
+    "mission": {
+      "label": "Unsere Mission",
+      "body": "Strategische Verbindungen schaffen, dauerhafte Partnerschaften entwickeln und neue Chancen für Fußballvereine eröffnen."
+    },
+    "cta": {
+      "title": "Ein Partnerschaftsprojekt für Ihren Verein?",
+      "body": "Stellen Sie uns Ihren Verein und Ihr Anliegen vor: Wir melden uns schnell bei Ihnen.",
+      "button": "Kontakt aufnehmen"
     }
   }
 }

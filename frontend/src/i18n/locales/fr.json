@@ -23,6 +23,7 @@
     "about": "À propos",
     "contact": "Contact",
     "support": "Accompagnement",
+    "clubs": "Clubs",
     "adminLogin": "Espace agence",
     "adminDashboard": "Tableau de bord",
     "mobile": {
@@ -48,7 +49,8 @@
       "representation": "Représentation de joueurs",
       "contracts": "Négociation de contrats",
       "scouting": "Scouting & recrutement",
-      "career": "Gestion de carrière"
+      "career": "Gestion de carrière",
+      "clubs": "Partenariats et développement des clubs"
     },
     "contact": "Contact",
     "legal": {
@@ -1016,6 +1018,57 @@
       "sent": "Réponses envoyées. Merci !",
       "sendFailed": "L'envoi n'a pas marché. Réessayez.",
       "saveFailed": "Vos dernières réponses n'ont pas pu être enregistrées."
+    }
+  },
+  "clubs": {
+    "seo": {
+      "title": "Développement commercial et partenariats avec les clubs",
+      "description": "Renefootball accompagne les clubs de football dans la recherche de partenaires, de sponsors et d'investisseurs, et crée des passerelles entre l'Europe et l'Afrique."
+    },
+    "hero": {
+      "eyebrow": "Clubs & partenariats",
+      "title": "Développement commercial et partenariats avec les clubs",
+      "paragraph": "Renefootball accompagne les clubs de football dans l'identification et le développement d'opportunités commerciales et stratégiques, à travers la recherche de partenaires, de sponsors, d'investisseurs et de nouvelles collaborations nationales et internationales.",
+      "cta": "Parler de votre club",
+      "secondary": "Notre rôle"
+    },
+    "network": {
+      "label": "Ce que nous recherchons pour les clubs",
+      "items": {
+        "partners": "Partenaires",
+        "sponsors": "Sponsors",
+        "investors": "Investisseurs",
+        "international": "Collaborations nationales et internationales"
+      },
+      "europe": "Europe",
+      "africa": "Afrique",
+      "bridge": "Des passerelles commerciales entre les marchés européens et africains."
+    },
+    "role": {
+      "eyebrow": "Notre rôle",
+      "title": "Ce que Renefootball fait pour votre club",
+      "intro": "Notre rôle consiste notamment à :",
+      "items": {
+        "1": "Identifier et mettre en relation les clubs avec des investisseurs et partenaires commerciaux.",
+        "2": "Rechercher des sponsors et des opportunités de financement.",
+        "3": "Développer des partenariats stratégiques avec des entreprises et des acteurs du secteur sportif.",
+        "4": "Faciliter les négociations et les relations commerciales.",
+        "5": "Identifier des opportunités de développement sportif et économique.",
+        "6": "Créer des passerelles commerciales entre les marchés européens et africains."
+      }
+    },
+    "facilitator": {
+      "eyebrow": "Facilitateur et apporteur d'affaires",
+      "body": "Grâce à son réseau de contacts et à sa connaissance de l'environnement footballistique international, Renefootball agit comme facilitateur et apporteur d'affaires afin de favoriser la création de nouvelles opportunités pour les clubs."
+    },
+    "mission": {
+      "label": "Notre mission",
+      "body": "Créer des connexions stratégiques, développer des partenariats durables et générer de nouvelles opportunités pour les clubs de football."
+    },
+    "cta": {
+      "title": "Un projet de partenariat pour votre club ?",
+      "body": "Présentez-nous votre club et ce que vous recherchez : nous revenons vers vous rapidement.",
+      "button": "Nous contacter"
     }
   }
 }

@@ -17,11 +17,12 @@ import { useAuth } from '../auth/AuthContext'
 import { useAppSettings } from '../lib/useAppSettings'
 import type { SocialPlatform } from '../types/settings'
 
-const NAV_LINKS: { to: string; key: 'nav.home' | 'nav.players' | 'nav.news' | 'nav.about' | 'nav.contact' }[] = [
+const NAV_LINKS: { to: string; key: 'nav.home' | 'nav.players' | 'nav.news' | 'nav.about' | 'nav.clubs' | 'nav.contact' }[] = [
   { to: '/',           key: 'nav.home' },
   { to: '/joueurs',    key: 'nav.players' },
   { to: '/actualites', key: 'nav.news' },
   { to: '/a-propos',   key: 'nav.about' },
+  { to: '/clubs',      key: 'nav.clubs' },
   { to: '/contact',    key: 'nav.contact' },
 ]
 
@@ -30,6 +31,7 @@ const SERVICE_KEYS = [
   'footer.servicesList.contracts',
   'footer.servicesList.scouting',
   'footer.servicesList.career',
+  'footer.servicesList.clubs',
 ] as const
 
 interface ContactEntry {
