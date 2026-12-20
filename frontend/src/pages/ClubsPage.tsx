@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react'
 import MeshGradient from '../components/MeshGradient'
 import Seo from '../components/Seo'
+import reneClubs from '../assets/rene-clubs.webp'
 import { useDarkHero } from '../hooks/useDarkHero'
 
 /**
@@ -110,19 +111,32 @@ export default function ClubsPage() {
         </div>
       </section>
 
-      {/* Facilitator + mission */}
+      {/* Facilitator + mission, beside René's photo */}
       <section className="border-t border-stone-200/70 bg-white py-16 dark:border-stone-50/10 dark:bg-zinc-900/40 lg:py-24">
-        <div className="container-page grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-6">
-            <span className="eyebrow">{t('clubs.facilitator.eyebrow')}</span>
-            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-zinc-700 dark:text-stone-300">{t('clubs.facilitator.body')}</p>
-          </div>
-          <figure className="rounded-3xl bg-zinc-950 p-8 text-stone-100 dark:bg-turf-950/50 dark:shadow-[inset_0_0_0_1px_rgba(147,197,253,0.2)] lg:col-span-6 lg:p-10">
-            <figcaption className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-turf-300">{t('clubs.mission.label')}</figcaption>
-            <blockquote className="mt-4 font-display text-2xl font-semibold leading-snug text-stone-50 lg:text-3xl">
-              {t('clubs.mission.body')}
-            </blockquote>
+        <div className="container-page grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+          <figure className="relative overflow-hidden rounded-3xl bg-stone-200 dark:bg-zinc-900 lg:col-span-5">
+            <img
+              src={reneClubs}
+              alt={t('clubs.photoAlt')}
+              width={1024}
+              height={1536}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/5] w-full object-cover object-[50%_20%]"
+            />
           </figure>
+          <div className="flex flex-col gap-8 lg:col-span-7">
+            <div>
+              <span className="eyebrow">{t('clubs.facilitator.eyebrow')}</span>
+              <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-zinc-700 dark:text-stone-300">{t('clubs.facilitator.body')}</p>
+            </div>
+            <figure className="rounded-3xl bg-zinc-950 p-8 text-stone-100 dark:bg-turf-950/50 dark:shadow-[inset_0_0_0_1px_rgba(147,197,253,0.2)] lg:p-10">
+              <figcaption className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-turf-300">{t('clubs.mission.label')}</figcaption>
+              <blockquote className="mt-4 font-display text-2xl font-semibold leading-snug text-stone-50 lg:text-3xl">
+                {t('clubs.mission.body')}
+              </blockquote>
+            </figure>
+          </div>
         </div>
       </section>
 
