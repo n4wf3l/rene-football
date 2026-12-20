@@ -13,8 +13,10 @@ class SupportTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** Only this plan is live (the validated three are live by default). */
     private function activate(string $slug, array $extra = []): SupportPlan
     {
+        SupportPlan::query()->update(['is_active' => false]);
         $plan = SupportPlan::where('slug', $slug)->firstOrFail();
         $plan->update(['is_active' => true] + $extra);
         return $plan;
@@ -34,11 +36,23 @@ class SupportTest extends TestCase
             'email'             => 'Karim@example.com',
             'phone'             => '+352 621 000 000',
             'consent'           => true,
+            'terms'             => true,
         ], $override);
     }
 
-    public function test_plans_are_created_hidden_and_the_page_stays_closed(): void
+    public function test_the_three_validated_plans_are_live(): void
     {
+        $res = $this->getJson('/api/support/plans')->assertOk();
+        $this->assertSame(['Essentiel', 'Performance', 'Élite'], array_column($res->json('data'), 'name'));
+        $this->assertSame([200, 300, 400], array_map('intval', array_column($res->json('data'), 'price_amount')));
+        $res->assertJsonPath('data.1.is_highlighted', true)
+            ->assertJsonPath('data.2.features.0', 'Tous les services de la formule Performance');
+        $this->get('/accompagnement')->assertOk();
+    }
+
+    public function test_the_page_stays_closed_when_no_plan_is_live(): void
+    {
+        SupportPlan::query()->update(['is_active' => false]);
         $this->assertSame(3, SupportPlan::count());
         $this->getJson('/api/support/plans')->assertOk()->assertExactJson(['data' => []]);
         $this->getJson('/api/settings')->assertOk()->assertJsonPath('data.features.support', false);
@@ -79,10 +93,11 @@ class SupportTest extends TestCase
         $this->postJson('/api/support/applications', $this->adultPayload())->assertCreated();
 
         $a = SupportApplication::firstOrFail();
-        $this->assertSame('Premium', $a->plan_name);
+        $this->assertSame('Performance', $a->plan_name);
         $this->assertSame('new', $a->status);
         $this->assertSame('karim@example.com', $a->email);
         $this->assertNotNull($a->consent_at);
+        $this->assertNotNull($a->terms_accepted_at);
         $this->assertNull($a->guardian_consent_at);
     }
 
@@ -111,8 +126,16 @@ class SupportTest extends TestCase
         $this->assertNotNull(SupportApplication::firstOrFail()->guardian_consent_at);
     }
 
+    public function test_the_support_terms_must_be_accepted(): void
+    {
+        $this->postJson('/api/support/applications', $this->adultPayload(['terms' => false]))
+            ->assertUnprocessable()->assertJsonValidationErrors('terms');
+        $this->assertSame(0, SupportApplication::count());
+    }
+
     public function test_a_hidden_plan_cannot_be_chosen(): void
     {
+        $this->activate('premium');
         $this->postJson('/api/support/applications', $this->adultPayload(['plan' => 'elite']))
             ->assertUnprocessable()
             ->assertJsonValidationErrors('plan');

@@ -874,14 +874,40 @@
     }
   },
   "support": {
+    "engagement": {
+      "eyebrow": "Renefootball – Talent booster",
+      "title": "Our commitment to young talents",
+      "p1": "At Renefootball, we believe every young player has potential that deserves to be supported, developed and showcased.",
+      "p2": "Our mission is to give young talents and their families structured sporting support, individual follow-up and better preparation for football opportunities.",
+      "p3": "We work with a network of partners and professionals to offer guidance suited to each player’s ambitions and needs.",
+      "p4": "Our support plans let parents choose the level of follow-up that matches their expectations and their budget.",
+      "p5": "Investing in support means investing in the young player’s development.",
+      "signature": "Renefootball – Talent booster."
+    },
+    "terms": {
+      "eyebrow": "Good to know",
+      "title": "Support terms and conditions",
+      "plansNote": "Initial commitment of 3 months, renewable. Travel, accommodation and some external services may be invoiced on top, with the parents’ agreement.",
+      "items": {
+        "1": "Support is agreed for an initial period of 3 months, renewable.",
+        "2": "Payment covers the agreed support and follow-up services.",
+        "3": "Travel, accommodation and some external services may be invoiced separately, with the parents’ agreement.",
+        "4": "Renefootball commits to working on the young player’s development and visibility.",
+        "5": "Support does not guarantee joining a professional club, getting a trial, a contract or a sports income.",
+        "6": "Any player representation must comply with the applicable regulations and be carried out by authorised persons."
+      },
+      "checkbox": "I have read and accept the",
+      "checkboxLink": "support terms and conditions",
+      "error": "Please accept the support terms and conditions."
+    },
     "seo": {
       "title": "Support for young players",
       "description": "Three support plans for young players and their families: football follow-up, career advice and introductions to clubs."
     },
     "hero": {
-      "eyebrow": "Player support",
-      "title": "A real framework to grow, before signing pro.",
-      "paragraph": "For young players and their families who want serious guidance: progress reviews, career advice and introductions to clubs. Three plans, depending on the level of support you need.",
+      "eyebrow": "Support for young talents",
+      "title": "Renefootball, talent booster.",
+      "paragraph": "Structured sporting support, individual follow-up and better preparation for football opportunities, for young talents and their families.",
       "cta": "See the plans"
     },
     "plans": {

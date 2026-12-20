@@ -838,14 +838,40 @@
     }
   },
   "support": {
+    "engagement": {
+      "eyebrow": "Renefootball – Propulseur de talents",
+      "title": "Notre engagement envers les jeunes talents",
+      "p1": "Chez Renefootball, nous considérons que chaque jeune joueur possède un potentiel qui mérite d'être accompagné, développé et valorisé.",
+      "p2": "Notre mission est d'offrir aux jeunes talents et à leurs familles un accompagnement sportif structuré, un suivi individualisé et une meilleure préparation aux opportunités du football.",
+      "p3": "Nous travaillons avec un réseau de collaborateurs et de professionnels afin de proposer un encadrement adapté aux ambitions et aux besoins de chaque joueur.",
+      "p4": "Nos formules d'accompagnement sont conçues pour permettre aux parents de choisir le niveau de suivi correspondant à leurs attentes et à leur budget.",
+      "p5": "Investir dans l'accompagnement, c'est investir dans le développement du jeune joueur.",
+      "signature": "Renefootball – Propulseur de talents."
+    },
+    "terms": {
+      "eyebrow": "À savoir",
+      "title": "Conditions générales d'accompagnement",
+      "plansNote": "Engagement initial de 3 mois, renouvelable. Les frais de déplacement, d'hébergement et certaines prestations externes peuvent être facturés en plus, après accord des parents.",
+      "items": {
+        "1": "L'accompagnement est conclu pour une période initiale de 3 mois, renouvelable.",
+        "2": "Le paiement correspond aux prestations d'accompagnement et de suivi convenues.",
+        "3": "Les frais de déplacement, d'hébergement et certaines prestations externes peuvent faire l'objet d'une facturation supplémentaire après accord des parents.",
+        "4": "Renefootball s'engage à travailler pour le développement et la valorisation du jeune joueur.",
+        "5": "L'accompagnement ne constitue pas une garantie d'intégration dans un club professionnel, d'obtention d'un essai, d'un contrat ou d'une rémunération sportive.",
+        "6": "Toute démarche de représentation sportive doit respecter les réglementations applicables et être réalisée par les personnes habilitées."
+      },
+      "checkbox": "J'ai lu et j'accepte les",
+      "checkboxLink": "conditions générales d'accompagnement",
+      "error": "Merci d'accepter les conditions générales d'accompagnement."
+    },
     "seo": {
       "title": "Accompagnement des jeunes joueurs",
       "description": "Trois formules d'accompagnement pour les jeunes joueurs et leurs familles : suivi sportif, conseils de carrière et mise en relation avec les clubs."
     },
     "hero": {
-      "eyebrow": "Accompagnement",
-      "title": "Un vrai cadre pour progresser, avant de signer pro.",
-      "paragraph": "Pour les jeunes joueurs et leurs familles qui veulent être suivis sérieusement : bilans, conseils de carrière et mise en relation avec les clubs. Trois formules, selon le niveau d'accompagnement souhaité.",
+      "eyebrow": "Accompagnement des jeunes talents",
+      "title": "Renefootball, propulseur de talents.",
+      "paragraph": "Un accompagnement sportif structuré, un suivi individualisé et une meilleure préparation aux opportunités du football, pour les jeunes talents et leurs familles.",
       "cta": "Voir les formules"
     },
     "plans": {

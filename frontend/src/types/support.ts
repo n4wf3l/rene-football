@@ -45,6 +45,7 @@ export interface SupportForm {
   phone: string
   consent: boolean
   guardian_consent: boolean
+  terms: boolean
 }
 
 /** A request in the admin inbox. */
@@ -70,5 +71,6 @@ export interface SupportApplication {
   status: SupportApplicationStatus
   admin_note: string | null
   consent_at: string | null
+  terms_accepted_at: string | null
   created_at: string | null
 }

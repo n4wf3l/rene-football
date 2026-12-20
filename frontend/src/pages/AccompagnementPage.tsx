@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Check, CheckCircle, Warning } from '@phosphor-icons/react'
 import { ApiError, api } from '../api/client'
+import BrandLogo from '../components/BrandLogo'
 import MeshGradient from '../components/MeshGradient'
 import Seo from '../components/Seo'
 import DateInput from '../components/ui/DateInput'
@@ -33,13 +34,14 @@ const EMPTY_FORM: SupportForm = {
   phone: '',
   consent: false,
   guardian_consent: false,
+  terms: false,
 }
 
 /** Which step shows each field (used to jump back to a server error). */
 const FIELD_STEP: Record<keyof SupportForm, Step> = {
   plan: 1, submitter_type: 1, guardian_relation: 1,
   player_first_name: 2, player_last_name: 2, date_of_birth: 2, nationality: 2, club: 2, position: 2, video_url: 2, message: 2,
-  contact_name: 3, email: 3, phone: 3, consent: 3, guardian_consent: 3,
+  contact_name: 3, email: 3, phone: 3, consent: 3, guardian_consent: 3, terms: 3,
 }
 
 const RELATIONS: GuardianRelation[] = ['parent', 'tutor', 'other']
@@ -218,6 +220,72 @@ function Plans({ plans, selected, onChoose }: PlansProps) {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Engagement & terms                                                        */
+/* -------------------------------------------------------------------------- */
+
+const LETTER_PARAGRAPHS = ['p1', 'p2', 'p3', 'p4'] as const
+const TERM_ITEMS = ['1', '2', '3', '4', '5', '6'] as const
+
+/** René's letter to the parents ("Renefootball – Propulseur de talents"), shown whole. */
+function Engagement() {
+  const { t } = useTranslation()
+  return (
+    <section aria-labelledby="lettre-title" className="bg-stone-100 py-16 dark:bg-zinc-950 lg:py-24">
+      <div className="container-page">
+        <article className="mx-auto max-w-3xl rounded-3xl border border-stone-200/80 bg-white px-7 py-10 shadow-diffusion dark:border-stone-50/10 dark:bg-zinc-900 sm:px-12 sm:py-14">
+          <header className="flex items-center gap-4 border-b border-stone-200/80 pb-6 dark:border-stone-50/10">
+            <BrandLogo size={40} />
+            <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-turf-800 dark:text-turf-300">
+              {t('support.engagement.eyebrow')}
+            </p>
+          </header>
+          <h2 id="lettre-title" className="mt-8 font-display text-3xl font-semibold tracking-tight text-zinc-950 dark:text-stone-50 lg:text-4xl">
+            {t('support.engagement.title')}
+          </h2>
+          <div className="mt-6 flex flex-col gap-5 text-base leading-relaxed text-zinc-700 dark:text-stone-300 lg:text-[1.0625rem]">
+            {LETTER_PARAGRAPHS.map((k) => <p key={k}>{t(`support.engagement.${k}`)}</p>)}
+            <p className="border-l-2 border-turf-700 pl-4 font-display text-xl font-semibold leading-snug text-zinc-950 dark:border-turf-300 dark:text-stone-50">
+              {t('support.engagement.p5')}
+            </p>
+          </div>
+          <p className="mt-10 text-right font-display text-base font-semibold text-zinc-950 dark:text-stone-50">
+            {t('support.engagement.signature')}
+          </p>
+        </article>
+      </div>
+    </section>
+  )
+}
+
+/** Support terms, accepted with the sign-up. The French text prevails. */
+function Terms() {
+  const { t, i18n } = useTranslation()
+  return (
+    <section id="conditions" className="scroll-mt-24 border-t border-stone-200/70 bg-stone-50 py-16 dark:border-stone-50/10 dark:bg-zinc-950 lg:py-20">
+      <div className="container-page grid gap-8 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-4">
+          <span className="eyebrow">{t('support.terms.eyebrow')}</span>
+          <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-zinc-950 dark:text-stone-50 lg:text-3xl">{t('support.terms.title')}</h2>
+          {i18n.resolvedLanguage !== 'fr' && (
+            <p className="mt-4 max-w-[40ch] rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:bg-amber-400/10 dark:text-amber-200">
+              {t('legal.authoritativeNotice')}
+            </p>
+          )}
+        </div>
+        <ol className="flex flex-col divide-y divide-stone-200/80 text-sm leading-relaxed text-zinc-700 dark:divide-stone-50/10 dark:text-stone-300 lg:col-span-8">
+          {TERM_ITEMS.map((k, i) => (
+            <li key={k} className="flex gap-4 py-3.5 first:pt-0">
+              <span className="font-mono text-xs tabular-nums text-turf-700 dark:text-turf-300">{String(i + 1).padStart(2, '0')}</span>
+              <span className="max-w-[70ch]">{t(`support.terms.items.${k}`)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Page                                                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -284,6 +352,7 @@ export default function AccompagnementPage() {
       if (form.phone.trim().length < 6) e.phone = required
       if (!form.consent) e.consent = t('support.errors.consent')
       if (isGuardian && !form.guardian_consent) e.guardian_consent = t('support.errors.guardianConsent')
+      if (!form.terms) e.terms = t('support.terms.error')
     }
     return e
   }
@@ -383,6 +452,8 @@ export default function AccompagnementPage() {
         </div>
       </section>
 
+      <Engagement />
+
       {/* Plans */}
       <section id="formules" className="scroll-mt-24 bg-stone-50 py-16 dark:bg-zinc-950 lg:py-24">
         <div className="container-page">
@@ -395,6 +466,12 @@ export default function AccompagnementPage() {
           ) : (
             <div className="h-[420px] animate-pulse rounded-3xl bg-stone-200/60 dark:bg-zinc-900" />
           )}
+          <p className="mt-5 max-w-[80ch] text-sm leading-relaxed text-zinc-500 dark:text-stone-400">
+            {t('support.terms.plansNote')}{' '}
+            <a href="#conditions" onClick={(e) => { e.preventDefault(); document.getElementById('conditions')?.scrollIntoView({ behavior: 'smooth' }) }} className="font-medium text-zinc-800 underline underline-offset-2 dark:text-stone-200">
+              {t('support.terms.title')}
+            </a>
+          </p>
 
           {/* How it works */}
           <ol className="mt-16 grid gap-8 border-t border-stone-200/80 pt-10 dark:border-stone-50/10 md:grid-cols-3">
@@ -410,6 +487,8 @@ export default function AccompagnementPage() {
           </ol>
         </div>
       </section>
+
+      <Terms />
 
       {/* Sign-up */}
       <section className="border-t border-stone-200/70 bg-white py-16 dark:border-stone-50/10 dark:bg-zinc-900/40 lg:py-24">
@@ -564,6 +643,16 @@ export default function AccompagnementPage() {
                           </span>
                         </label>
                         {errors.consent && <p className="text-xs text-rose-700 dark:text-rose-400">{errors.consent}</p>}
+                        <label className="flex items-start gap-3 text-sm text-zinc-700 dark:text-stone-300">
+                          <input type="checkbox" checked={form.terms} onChange={(e) => set('terms', e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-turf-700" />
+                          <span>
+                            {t('support.terms.checkbox')}{' '}
+                            <a href="#conditions" onClick={(e) => { e.preventDefault(); document.getElementById('conditions')?.scrollIntoView({ behavior: 'smooth' }) }} className="underline underline-offset-2">
+                              {t('support.terms.checkboxLink')}
+                            </a>.
+                          </span>
+                        </label>
+                        {errors.terms && <p className="text-xs text-rose-700 dark:text-rose-400">{errors.terms}</p>}
                         {isGuardian && (
                           <>
                             <label className="flex items-start gap-3 text-sm text-zinc-700 dark:text-stone-300">
