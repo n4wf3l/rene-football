@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Questionnaire;
-use App\Services\TelegramNotifier;
+use App\Services\QuestionnaireTelegram;
 use App\Support\Questionnaires\QuestionnaireTemplates;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +36,7 @@ class QuestionnaireController extends Controller
         $q = $this->unlock($request, $token);
         if (! $q->opened_at) {
             $q->forceFill(['opened_at' => now()])->save();
+            app(QuestionnaireTelegram::class)->opened($q);
         }
         $def = $q->definition();
 
@@ -64,6 +65,7 @@ class QuestionnaireController extends Controller
         // Once sent, later changes keep the brief up to date; sending again
         // also emails it again.
         $submitting = $request->boolean('submit');
+        $sentBefore = $q->submitted_at !== null;
         if ($submitting || $q->submitted_at) {
             $q->brief = QuestionnaireTemplates::brief($def, $answers, $q->recipient);
         }
@@ -73,7 +75,7 @@ class QuestionnaireController extends Controller
         $q->save();
 
         if ($submitting) {
-            $this->notify($q);
+            $this->notify($q, $sentBefore);
         }
 
         return response()->json(['data' => [
@@ -98,8 +100,8 @@ class QuestionnaireController extends Controller
         return $q;
     }
 
-    /** The brief by email; a short ping on Telegram. Never fails the request. */
-    private function notify(Questionnaire $q): void
+    /** The brief by email and on Telegram. Never fails the request. */
+    private function notify(Questionnaire $q, bool $again): void
     {
         $admin = rtrim((string) config('app.url'), '/').'/admin/questionnaires';
 
@@ -112,11 +114,6 @@ class QuestionnaireController extends Controller
             Log::warning('Questionnaire mail failed', ['id' => $q->id, 'error' => $e->getMessage()]);
         }
 
-        app(TelegramNotifier::class)->sendAfterResponse(
-            '<b>Questionnaire envoyé</b>'."\n"
-            .e($q->definition()['title']).' · '.e($q->recipient)."\n"
-            .'<a href="'.e($admin).'">Lire les réponses</a>',
-            ['questionnaire' => $q->id],
-        );
+        app(QuestionnaireTelegram::class)->submitted($q, $again);
     }
 }
