@@ -888,6 +888,7 @@
       "eyebrow": "Gutt ze wëssen",
       "title": "Allgemeng Konditioune vun der Begleedung",
       "plansNote": "Éischt Dauer vun 3 Méint, verlängerbar. Rees- an Iwwernuechtungskäschten an e puer extern Servicer kënnen, nom Accord vun den Elteren, zousätzlech verrechent ginn.",
+      "short": "Éischt Dauer vun 3 Méint, verlängerbar.",
       "items": {
         "1": "D’Begleedung gëtt fir eng éischt Dauer vun 3 Méint ofgeschloss a kann verlängert ginn.",
         "2": "D’Bezuelung entsprécht de vereinbarte Servicer vun der Begleedung an dem Suivi.",
