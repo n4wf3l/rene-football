@@ -41,6 +41,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'telegram_invite_link',
     ];
 
     protected function casts(): array
@@ -50,6 +51,10 @@ class User extends Authenticatable
             'password'              => 'hashed',
             'is_admin'              => 'boolean',
             'must_change_password'  => 'boolean',
+            'password_changed_at'   => 'datetime',
+            'telegram_invited_at'   => 'datetime',
+            'telegram_joined_at'    => 'datetime',
+            'telegram_left_at'      => 'datetime',
             'is_head_of_scouting'   => 'boolean',
             'scouting_scope'        => 'array',
         ];

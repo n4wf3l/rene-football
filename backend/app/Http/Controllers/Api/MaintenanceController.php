@@ -120,7 +120,15 @@ class MaintenanceController extends Controller
             $report['admin'] = ['ok' => true, 'action' => 'skipped (no credentials provided)'];
         }
 
-        // --- 4. Clear caches ---
+        // --- 4. Telegram webhook (who joined the agency channel) ---
+        try {
+            $report['telegram_webhook'] = app(\App\Services\TelegramNotifier::class)
+                ->registerWebhook(rtrim((string) config('app.url'), '/').'/api/telegram/webhook');
+        } catch (Throwable $e) {
+            $report['telegram_webhook'] = ['ok' => false, 'error' => $e->getMessage()];
+        }
+
+        // --- 5. Clear caches ---
         try {
             Artisan::call('config:clear');
             Artisan::call('route:clear');

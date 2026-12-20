@@ -30,9 +30,7 @@ class TemporaryPasswordTest extends TestCase
             'name' => 'Nina Scout', 'email' => 'nina@ex.test', 'role' => 'scout', 'password' => 'Provisoire2026',
         ])->assertCreated()
             ->assertJsonPath('data.must_change_password', true)
-            ->assertJsonPath('data.invitation_pending', false)
-            ->assertJsonPath('invitation_sent', null);
-        Mail::assertNothingOutgoing();
+            ->assertJsonPath('email_sent', true);
 
         $this->app['auth']->forgetGuards();
         $token = $this->login('nina@ex.test', 'Provisoire2026');

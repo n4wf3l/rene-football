@@ -101,6 +101,7 @@ class PasswordResetController extends Controller
                 'remember_token'       => Str::random(60),
                 // Chosen by the person themself: nothing left to change.
                 'must_change_password' => false,
+                'password_changed_at'  => now(),
             ])->save();
             $user->tokens()->delete();
             event(new PasswordReset($user));

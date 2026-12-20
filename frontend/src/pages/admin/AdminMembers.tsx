@@ -4,16 +4,20 @@ import { ArrowsClockwise, Copy, EnvelopeSimple, Key, PencilSimple, Plus, Trash, 
 import { api, ApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { ROLE_LABELS, type AdminRole } from '../../auth/permissions'
+import { useTranslation } from 'react-i18next'
+import { intlLocale } from '../../i18n/intlLocale'
 import Skeleton from '../../components/Skeleton'
 import { useConfirm } from '../../components/ConfirmProvider'
 import { useToast } from '../../components/ToastProvider'
 
 /**
  * Back-office members (superadmin only, backend AdminMemberController).
- * A new member gets either a temporary password, set here and handed over
- * by the superadmin (they must replace it at the first login), or an email
- * with a link to choose their own. A superadmin can also give a member a new
- * temporary password (lost password).
+ * A new member gets a temporary password, set here and handed over by the
+ * superadmin (they must replace it at the first login), and an access email
+ * with a link to choose their own and a personal Telegram invitation. The
+ * table shows whether each member chose their password and joined the
+ * channel. A superadmin can also give a member a new temporary password
+ * (lost password) or send the access email again.
  */
 
 interface Member {
@@ -23,8 +27,21 @@ interface Member {
   role: AdminRole
   invitation_pending: boolean
   must_change_password: boolean
+  password_changed_at: string | null
+  telegram: {
+    status: 'none' | 'invited' | 'joined' | 'left'
+    invited_at: string | null
+    joined_at: string | null
+    left_at: string | null
+  }
   created_at: string | null
 }
+
+const BADGE = 'inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.7rem]'
+const BADGE_WAIT = `${BADGE} border-amber-300/70 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200`
+const BADGE_OK = `${BADGE} border-turf-200/70 bg-turf-50 text-turf-800 dark:border-turf-400/20 dark:bg-turf-900/30 dark:text-turf-200`
+const BADGE_OFF = `${BADGE} border-stone-200 bg-stone-50 text-zinc-500 dark:border-stone-50/10 dark:bg-stone-50/5 dark:text-stone-400`
+const BADGE_BAD = `${BADGE} border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-200`
 
 /** Readable temporary password: 12 characters, letters and digits (never 0/O, 1/l/I). */
 function generatePassword(): string {
@@ -61,10 +78,9 @@ const LABEL = 'block text-[0.65rem] font-mono uppercase tracking-[0.16em] text-z
 const ICON_BUTTON =
   'grid place-items-center w-8 h-8 rounded-md text-zinc-500 hover:bg-stone-200/60 hover:text-zinc-900 dark:text-stone-400 dark:hover:bg-stone-50/10 dark:hover:text-stone-50 disabled:opacity-30 disabled:cursor-not-allowed transition'
 
-type Access = 'password' | 'invitation'
-type FormState = { name: string; email: string; role: AdminRole; access: Access; password: string }
+type FormState = { name: string; email: string; role: AdminRole; password: string }
 type FieldErrors = Partial<Record<'name' | 'email' | 'role' | 'password', string>>
-const EMPTY: FormState = { name: '', email: '', role: 'admin', access: 'password', password: '' }
+const EMPTY: FormState = { name: '', email: '', role: 'admin', password: '' }
 
 function errorsFrom(err: unknown): { fields: FieldErrors; message: string } {
   const data = err instanceof ApiError
@@ -82,6 +98,10 @@ function errorsFrom(err: unknown): { fields: FieldErrors; message: string } {
 
 export default function AdminMembers() {
   const { user } = useAuth()
+  const { i18n } = useTranslation()
+  const date = (iso: string | null) => iso
+    ? new Intl.DateTimeFormat(intlLocale(i18n.resolvedLanguage), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso))
+    : ''
   const confirm = useConfirm()
   const toast = useToast()
   const [members, setMembers] = useState<Member[]>([])
@@ -127,15 +147,10 @@ export default function AdminMembers() {
     setErrors({})
     try {
       if (editing === 'new') {
-        const { access, password, ...member } = form
-        const res = await api.post<{ invitation_sent: boolean | null }>(
-          '/admin/members',
-          access === 'password' ? { ...member, password } : member,
-          { auth: true },
-        )
-        if (access === 'password') toast.success(`Membre ajouté. Transmettez son mot de passe provisoire à ${form.name} : il devra le changer à sa première connexion.`)
-        else if (res.invitation_sent) toast.success(`Membre ajouté. Invitation envoyée à ${form.email}.`)
-        else toast.error('Membre ajouté, mais l’e-mail d’invitation n’a pas pu partir. Renvoyez-le depuis la liste.')
+        const res = await api.post<{ email_sent: boolean; telegram_invited: boolean }>('/admin/members', form, { auth: true })
+        if (!res.email_sent) toast.error('Membre ajouté, mais l’e-mail d’accès n’a pas pu partir. Renvoyez-le depuis la liste.')
+        else if (!res.telegram_invited) toast.info(`Membre ajouté et e-mail envoyé à ${form.email}, sans invitation Telegram (le bot n’a pas pu créer le lien). Transmettez-lui son mot de passe provisoire.`)
+        else toast.success(`Membre ajouté. E-mail envoyé à ${form.email} avec son lien de mot de passe et son invitation Telegram. Transmettez-lui son mot de passe provisoire.`)
       } else if (typeof editing === 'number') {
         const current = members.find((m) => m.id === editing)
         const payload = current && isMe(current) ? { name: form.name, email: form.email } : { name: form.name, email: form.email, role: form.role }
@@ -173,8 +188,11 @@ export default function AdminMembers() {
     if (busy != null) return
     setBusy(m.id)
     try {
-      await api.post(`/admin/members/${m.id}/invitation`, {}, { auth: true })
-      toast.success(`Nouvelle invitation envoyée à ${m.email}.`)
+      const res = await api.post<{ telegram_invited: boolean }>(`/admin/members/${m.id}/invitation`, {}, { auth: true })
+      toast.success(res.telegram_invited
+        ? `E-mail d’accès renvoyé à ${m.email} (nouveau lien de mot de passe et invitation Telegram).`
+        : `E-mail d’accès renvoyé à ${m.email}, sans invitation Telegram (le bot n’a pas pu créer le lien).`)
+      await reload()
     } catch (err: unknown) {
       toast.error(errorsFrom(err).message)
     } finally {
@@ -278,33 +296,10 @@ export default function AdminMembers() {
           </div>
 
           {editing === 'new' && (
-            <fieldset className="space-y-3">
-              <legend className={LABEL}>Accès</legend>
-              <div className="grid sm:grid-cols-2 gap-2">
-                {([
-                  ['password', 'Mot de passe provisoire', 'Vous le transmettez au membre ; il devra le changer à sa première connexion.'],
-                  ['invitation', 'Invitation par e-mail', 'Le membre reçoit un lien pour choisir son mot de passe (valable 72 heures).'],
-                ] as const).map(([value, title, hint]) => (
-                  <label
-                    key={value}
-                    className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${form.access === value ? 'border-zinc-900 bg-stone-50 dark:border-turf-300 dark:bg-stone-50/5' : 'border-stone-200 hover:border-stone-300 dark:border-stone-50/10 dark:hover:border-stone-50/20'}`}
-                  >
-                    <input
-                      type="radio"
-                      name="access"
-                      value={value}
-                      checked={form.access === value}
-                      onChange={() => setForm((f) => ({ ...f, access: value }))}
-                      className="mt-0.5 accent-zinc-900 dark:accent-turf-300"
-                    />
-                    <span>
-                      <span className="block text-sm font-medium text-zinc-950 dark:text-stone-50">{title}</span>
-                      <span className="mt-0.5 block text-xs text-zinc-500 dark:text-stone-400">{hint}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-              {form.access === 'password' && (
+            <fieldset className="space-y-2">
+              <p className="text-xs text-zinc-500 dark:text-stone-400">
+                Vous transmettez vous-même ce mot de passe provisoire au membre. Il reçoit aussi un e-mail avec un lien pour choisir le sien (valable 72 heures) et son invitation personnelle au canal Telegram de l’agence. À sa première connexion, il devra le changer.
+              </p>
                 <label className="block max-w-md">
                   <span className={LABEL}>Mot de passe provisoire *</span>
                   <div className="flex gap-2">
@@ -329,7 +324,6 @@ export default function AdminMembers() {
                   </span>
                   {errors.password && <span className="mt-1 block text-[0.7rem] text-rose-600 dark:text-rose-400">{errors.password}</span>}
                 </label>
-              )}
             </fieldset>
           )}
 
@@ -337,10 +331,10 @@ export default function AdminMembers() {
             <button type="button" onClick={closeForm} className="btn btn-ghost text-sm">Annuler</button>
             <button
               type="submit"
-              disabled={saving || (editing === 'new' && form.access === 'password' && !passwordOk(form.password))}
+              disabled={saving || (editing === 'new' && !passwordOk(form.password))}
               className="btn btn-primary text-sm"
             >
-              {saving ? 'Enregistrement…' : editing === 'new' ? (form.access === 'password' ? 'Ajouter le membre' : 'Ajouter et inviter') : 'Enregistrer'}
+              {saving ? 'Enregistrement…' : editing === 'new' ? 'Ajouter et envoyer l’accès' : 'Enregistrer'}
             </button>
           </div>
         </form>
@@ -384,18 +378,19 @@ export default function AdminMembers() {
       )}
 
       <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white dark:bg-zinc-900 dark:border-stone-50/10">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[780px] text-sm">
           <thead className="bg-stone-100 dark:bg-zinc-950">
             <tr className="text-left text-[0.65rem] font-mono uppercase tracking-[0.16em] text-zinc-600 dark:text-stone-400">
               <th className="px-4 py-2.5">Membre</th>
               <th className="px-4 py-2.5">Rôle</th>
-              <th className="px-4 py-2.5">Statut</th>
+              <th className="px-4 py-2.5">Mot de passe</th>
+              <th className="px-4 py-2.5">Telegram</th>
               <th className="px-4 py-2.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-200 dark:divide-stone-50/10">
             {loading && [0, 1, 2].map((i) => (
-              <tr key={i}><td colSpan={4} className="px-4 py-3"><Skeleton className="h-10 w-full" /></td></tr>
+              <tr key={i}><td colSpan={5} className="px-4 py-3"><Skeleton className="h-10 w-full" /></td></tr>
             ))}
             {!loading && members.map((m) => (
               <tr key={m.id} className="hover:bg-stone-50 dark:hover:bg-stone-50/5 transition-colors">
@@ -420,23 +415,30 @@ export default function AdminMembers() {
                 </td>
                 <td className="px-4 py-3">
                   {m.must_change_password ? (
-                    <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-[0.7rem] text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200" title="Il devra choisir son mot de passe à sa prochaine connexion.">
-                      Mot de passe provisoire
-                    </span>
+                    <span className={BADGE_WAIT} title="Il n’a pas encore choisi son propre mot de passe.">Provisoire, pas encore changé</span>
+                  ) : m.password_changed_at ? (
+                    <span className={BADGE_OK} title="Il a choisi son propre mot de passe.">Changé le {date(m.password_changed_at)}</span>
                   ) : m.invitation_pending ? (
-                    <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-[0.7rem] text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200">
-                      Invitation envoyée
-                    </span>
+                    <span className={BADGE_WAIT}>Invitation envoyée</span>
                   ) : (
-                    <span className="inline-flex items-center rounded-full border border-turf-200/70 bg-turf-50 px-2 py-0.5 text-[0.7rem] text-turf-800 dark:border-turf-400/20 dark:bg-turf-900/30 dark:text-turf-200">
-                      Actif
-                    </span>
+                    <span className={BADGE_OK}>Défini</span>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  {m.telegram.status === 'joined' ? (
+                    <span className={BADGE_OK}>Rejoint le {date(m.telegram.joined_at)}</span>
+                  ) : m.telegram.status === 'invited' ? (
+                    <span className={BADGE_WAIT} title={`Invitation envoyée le ${date(m.telegram.invited_at)}`}>Invité, pas encore rejoint</span>
+                  ) : m.telegram.status === 'left' ? (
+                    <span className={BADGE_BAD}>A quitté le {date(m.telegram.left_at)}</span>
+                  ) : (
+                    <span className={BADGE_OFF} title="Aucune invitation envoyée depuis le site.">Non invité</span>
                   )}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
-                    {m.invitation_pending && (
-                      <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’invitation à ${m.name}`} title="Renvoyer l’invitation">
+                    {!isMe(m) && (m.must_change_password || m.invitation_pending || m.telegram.status !== 'joined') && (
+                      <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’e-mail d’accès à ${m.name}`} title="Renvoyer l’e-mail d’accès (lien de mot de passe et invitation Telegram)">
                         <EnvelopeSimple size={15} />
                       </button>
                     )}
