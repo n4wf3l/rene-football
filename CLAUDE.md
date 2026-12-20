@@ -112,9 +112,11 @@ Règles :
   renvoie jamais le JSON brut. Les pages qui chargent des articles passent
   `?lang=${i18n.resolvedLanguage}` et rechargent au changement de langue.
 - Séparateurs numériques et dates : utiliser
-  `toLocaleString(i18n.resolvedLanguage, …)` ou
-  `Intl.DateTimeFormat(i18n.resolvedLanguage, …)`, jamais de format
-  français en dur.
+  `toLocaleString(intlLocale(i18n.resolvedLanguage), …)` ou
+  `Intl.DateTimeFormat(intlLocale(i18n.resolvedLanguage), …)`, jamais de
+  format français en dur. `intlLocale` ([i18n/intlLocale.ts](frontend/src/i18n/intlLocale.ts))
+  replie le luxembourgeois sur l'allemand : sans lui, les navigateurs sans
+  données `lb` affichent les dates dans leur propre langue (souvent le français).
 - Pages légales (Mentions/Confidentialité/Cookies) : le contenu français
   fait foi. Une bannière ambre `legal.authoritativeNotice` s'affiche aux
   visiteurs non-FR. Ne pas traduire les bodies sans validation juridique.

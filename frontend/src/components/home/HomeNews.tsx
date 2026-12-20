@@ -6,6 +6,7 @@ import { ArrowUpRight } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client'
 import type { Article } from '../../types/article'
+import { intlLocale } from '../../i18n/intlLocale'
 
 interface ArticlesResponse { data: Article[] }
 
@@ -42,7 +43,7 @@ function HomeNews() {
     const d = new Date(iso)
     return isNaN(d.getTime())
       ? ''
-      : new Intl.DateTimeFormat(i18n.resolvedLanguage, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+      : new Intl.DateTimeFormat(intlLocale(i18n.resolvedLanguage), { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
   }
   const category = (c: string) => t(`news.categories.${c}`, { defaultValue: c })
 

@@ -13,6 +13,7 @@ import { useToast } from '../components/ToastProvider'
 import { useDarkHero } from '../hooks/useDarkHero'
 import NotFoundPage from './NotFoundPage'
 import type { GuardianRelation, PublicSupportPlan, SupportForm } from '../types/support'
+import { intlLocale } from '../i18n/intlLocale'
 
 type Errors = Partial<Record<keyof SupportForm, string>>
 type Step = 1 | 2 | 3
@@ -133,7 +134,7 @@ function usePrice() {
   const { t, i18n } = useTranslation()
   return (plan: PublicSupportPlan): { amount: string; period: string } => {
     if (plan.price_on_request || plan.price_amount == null) return { amount: t('support.plans.onRequest'), period: '' }
-    const amount = new Intl.NumberFormat(i18n.resolvedLanguage, {
+    const amount = new Intl.NumberFormat(intlLocale(i18n.resolvedLanguage), {
       style: 'currency',
       currency: 'EUR',
       maximumFractionDigits: Number.isInteger(plan.price_amount) ? 0 : 2,

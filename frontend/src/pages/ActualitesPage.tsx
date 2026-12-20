@@ -12,6 +12,7 @@ import Skeleton from '../components/Skeleton'
 import { api } from '../api/client'
 import type { Article, ArticleCategory } from '../types/article'
 import { ARTICLE_CATEGORIES } from '../types/article'
+import { intlLocale } from '../i18n/intlLocale'
 
 type CategoryFilter = 'Tous' | ArticleCategory
 const CATEGORIES: CategoryFilter[] = ['Tous', ...ARTICLE_CATEGORIES]
@@ -26,7 +27,7 @@ const FADE_UP = {
 function formatDate(iso: string | null, lang: string | undefined): string {
   if (!iso) return ''
   const d = new Date(iso)
-  return isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+  return isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(intlLocale(lang), { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
 }
 
 interface CategoryBadgeProps {

@@ -18,6 +18,7 @@ import ScrambleText from './ScrambleText'
 import luxembourgData from '../../data/luxembourg.json'
 import { LUXEMBOURG, clubLabel, distanceKm, locateClub } from '../../lib/clubLocations'
 import type { Player } from '../../types/player'
+import { intlLocale } from '../../i18n/intlLocale'
 
 const W = 800
 const H = 640
@@ -286,7 +287,7 @@ function RouteScene({ model }: { model: MapModel }) {
   })
 
   const shown = active >= 0 ? destinations[active] : null
-  const fmt = (n: number) => Math.round(n).toLocaleString(i18n.resolvedLanguage)
+  const fmt = (n: number) => Math.round(n).toLocaleString(intlLocale(i18n.resolvedLanguage))
 
   return (
     <section ref={sectionRef} className="relative bg-white text-zinc-900 dark:bg-zinc-950 dark:text-stone-100">
