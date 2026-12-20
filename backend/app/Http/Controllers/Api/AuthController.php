@@ -75,6 +75,7 @@ class AuthController extends Controller
         $user->forceFill([
             'password'             => Hash::make($data['password']),
             'must_change_password' => false,
+            'password_changed_at'  => now(),
         ])->save();
 
         // Keep this session, close the others.

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\TelegramNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -19,12 +19,14 @@ use Throwable;
 /**
  * Back-office members (superadmin only, see routes/api.php).
  *
- * A new member gets either an invitation email with a one-time link (72 h,
- * 'invitations' broker) to choose their password on /admin/reinitialiser, or
- * a temporary password typed by the superadmin and handed over in person:
- * the member then has to replace it at the first login.
+ * A new member always gets a temporary password typed by the superadmin and
+ * handed over by them (to replace at the first login), plus an access email:
+ * a one-time link (72 h, 'invitations' broker) to choose their own password
+ * on /admin/reinitialiser, and a personal one-person invitation link to the
+ * agency Telegram channel. The list shows whether each member has chosen
+ * their password and joined the channel (TelegramWebhookController).
  * A superadmin can also set a new temporary password for a member who lost
- * theirs. A superadmin can't change their own role nor
+ * theirs, or send the access email again. A superadmin can't change their own role nor
  * delete their own account, so there is always at least one superadmin.
  */
 class AdminMemberController extends Controller
@@ -48,25 +50,25 @@ class AdminMemberController extends Controller
             'name'  => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
             'role'  => ['required', Rule::in(array_keys(User::ROLES))],
-            'password' => ['nullable', 'string', User::passwordRule()],
+            'password' => ['required', 'string', User::passwordRule()],
         ], $this->messages());
 
-        $temporary = $data['password'] ?? null;
+        $temporary = $data['password'];
         unset($data['password']);
 
         $member = User::create($data + [
-            'password'             => Hash::make($temporary ?? Str::random(48)),
-            'must_change_password' => $temporary !== null,
+            'password'             => Hash::make($temporary),
+            'must_change_password' => true,
             'is_admin'             => true,
         ]);
 
-        if ($temporary !== null) {
-            return response()->json(['data' => $this->present($member, false), 'invitation_sent' => null], 201);
-        }
+        $sent = $this->sendAccess($member, $request->user());
 
-        $sent = $this->sendInvitation($member, $request->user());
-
-        return response()->json(['data' => $this->present($member, true), 'invitation_sent' => $sent], 201);
+        return response()->json([
+            'data'             => $this->present($member->fresh(), $sent['email']),
+            'email_sent'       => $sent['email'],
+            'telegram_invited' => $sent['telegram'],
+        ], 201);
     }
 
     public function update(Request $request, User $member): JsonResponse
@@ -134,6 +136,7 @@ class AdminMemberController extends Controller
         $member->forceFill([
             'password'             => Hash::make($data['password']),
             'must_change_password' => true,
+            'password_changed_at'  => null,
         ])->save();
         $member->tokens()->delete();
         DB::table('member_invitation_tokens')->where('email', $member->email)->delete();
@@ -141,25 +144,40 @@ class AdminMemberController extends Controller
         return response()->json(['data' => $this->present($member, false)]);
     }
 
-    /** Sends a fresh invitation link (the previous one stops working). */
+    /**
+     * Sends the access email again: a fresh password link (the previous one
+     * stops working) and, unless they are already in the channel, a fresh
+     * Telegram invitation.
+     */
     public function invite(Request $request, User $member): JsonResponse
     {
         abort_unless($member->is_admin, 404);
 
-        if (! $this->sendInvitation($member, $request->user())) {
-            return response()->json(['message' => 'L\'e-mail d\'invitation n\'a pas pu être envoyé.'], 502);
+        $sent = $this->sendAccess($member, $request->user());
+        if (! $sent['email']) {
+            return response()->json(['message' => 'L\'e-mail d\'accès n\'a pas pu être envoyé.'], 502);
         }
 
-        return response()->json(['data' => $this->present($member, true)]);
+        return response()->json([
+            'data'             => $this->present($member->fresh(), true),
+            'telegram_invited' => $sent['telegram'],
+        ]);
     }
 
     // ------------------------------------------------------------------ helpers
 
-    private function sendInvitation(User $member, User $by): bool
+    /**
+     * Access email: link to choose a password, and the personal Telegram
+     * invitation when the member isn't in the channel yet. The temporary
+     * password itself is never written in the email: the superadmin hands it over.
+     *
+     * @return array{email: bool, telegram: bool}
+     */
+    private function sendAccess(User $member, User $by): array
     {
-        $broker = Password::broker('invitations');
-        $token = $broker->createToken($member);
-        $link = rtrim((string) config('app.url'), '/').'/admin/reinitialiser?'.http_build_query([
+        $base = rtrim((string) config('app.url'), '/');
+        $token = Password::broker('invitations')->createToken($member);
+        $link = $base.'/admin/reinitialiser?'.http_build_query([
             'token'      => $token,
             'email'      => $member->email,
             'invitation' => 1,
@@ -167,27 +185,66 @@ class AdminMemberController extends Controller
         $hours = intdiv((int) config('auth.passwords.invitations.expire', 72 * 60), 60);
         $role = User::ROLES[$member->role] ?? $member->role;
 
+        $telegramLink = $this->telegramInvitation($member);
+        $inChannel = $member->telegram_joined_at && ! $member->telegram_left_at;
+
+        $lines = [
+            "Bonjour {$member->name},",
+            '',
+            "{$by->name} vous a ouvert un accès à l'espace agence Rene Football (rôle : {$role}).",
+            '',
+            "Identifiant : {$member->email}",
+            "Mot de passe : le mot de passe provisoire que {$by->name} vous a communiqué.",
+            '',
+            'Pour votre sécurité, choisissez dès maintenant votre propre mot de passe avec ce lien :',
+            $link,
+            "Ce lien est valable {$hours} heures et ne sert qu'une fois. Si vous vous connectez d'abord avec le mot de passe provisoire, il vous sera demandé de le remplacer.",
+            '',
+            "Connexion : {$base}/admin/login",
+        ];
+        if ($telegramLink) {
+            array_push($lines,
+                '',
+                'Canal Telegram de l\'agence : rejoignez-le avec votre lien personnel (une seule utilisation) :',
+                $telegramLink,
+                'Le canal reçoit les alertes de l\'agence : demandes, questionnaires, connexions au back-office.',
+            );
+        }
+        array_push($lines, '', 'Rene Football');
+
         try {
-            Mail::raw(implode("\n", [
-                "Bonjour {$member->name},",
-                '',
-                "{$by->name} vous a ouvert un accès à l'espace agence Rene Football (rôle : {$role}).",
-                '',
-                'Pour choisir votre mot de passe et activer votre compte, ouvrez ce lien :',
-                $link,
-                '',
-                "Ce lien est valable {$hours} heures et ne peut servir qu'une fois.",
-                'Ensuite, connectez-vous avec votre adresse e-mail sur '.rtrim((string) config('app.url'), '/').'/admin/login',
-                '',
-                'Rene Football',
-            ]), function ($message) use ($member) {
+            Mail::raw(implode("\n", $lines), function ($message) use ($member) {
                 $message->to($member->email, $member->name)->subject('Votre accès à l\'espace agence · Rene Football');
             });
-            return true;
+            $email = true;
         } catch (Throwable $e) {
-            Log::warning('Member invitation email failed', ['user_id' => $member->id, 'error' => $e->getMessage()]);
-            return false;
+            Log::warning('Member access email failed', ['user_id' => $member->id, 'error' => $e->getMessage()]);
+            $email = false;
         }
+
+        return ['email' => $email, 'telegram' => $telegramLink !== null || $inChannel];
+    }
+
+    /** New personal Telegram link (the previous one is revoked), or null if already in the channel / unavailable. */
+    private function telegramInvitation(User $member): ?string
+    {
+        if ($member->telegram_joined_at && ! $member->telegram_left_at) {
+            return null;
+        }
+        $telegram = app(TelegramNotifier::class);
+        $link = $telegram->createInviteLink("Membre #{$member->id} · {$member->name}");
+        if ($link === null) {
+            return null;
+        }
+        if ($member->telegram_invite_link) {
+            $telegram->revokeInviteLink($member->telegram_invite_link);
+        }
+        $member->forceFill([
+            'telegram_invite_link' => $link,
+            'telegram_invited_at'  => now(),
+        ])->save();
+
+        return $link;
     }
 
     private function present(User $u, bool $invitationPending): array
@@ -199,6 +256,18 @@ class AdminMemberController extends Controller
             'role'               => $u->role,
             'invitation_pending' => $invitationPending,
             'must_change_password' => (bool) $u->must_change_password,
+            'password_changed_at'  => $u->password_changed_at?->toIso8601String(),
+            'telegram'           => [
+                'status'     => match (true) {
+                    $u->telegram_joined_at !== null && $u->telegram_left_at === null => 'joined',
+                    $u->telegram_left_at !== null                                      => 'left',
+                    $u->telegram_invited_at !== null                                   => 'invited',
+                    default                                                            => 'none',
+                },
+                'invited_at' => $u->telegram_invited_at?->toIso8601String(),
+                'joined_at'  => $u->telegram_joined_at?->toIso8601String(),
+                'left_at'    => $u->telegram_left_at?->toIso8601String(),
+            ],
             'created_at'         => $u->created_at?->toIso8601String(),
         ];
     }

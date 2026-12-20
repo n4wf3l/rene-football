@@ -15,6 +15,12 @@ use Throwable;
  *                        bot was added to, or a private chat with René).
  *                        `php artisan telegram:chats` lists the candidates.
  * Without both values nothing is sent and nothing fails.
+ *
+ * The bot is an administrator of the chat: it creates a personal invitation
+ * link for each new back-office member, and Telegram reports who joined to
+ * the webhook (/api/telegram/webhook, registered at each deploy by the
+ * maintenance bootstrap). While a webhook is set, getUpdates is refused:
+ * `php artisan telegram:chats` only helps before the first deploy.
  */
 class TelegramNotifier
 {
@@ -70,6 +76,92 @@ class TelegramNotifier
                 Log::warning('Telegram deferred message failed', $logContext + ['error' => $e->getMessage()]);
             }
         });
+    }
+
+    /**
+     * One-person invitation link to the chat (Telegram createChatInviteLink),
+     * or null when the bot can't create it (not configured, not an admin
+     * allowed to invite). $name is shown to the chat admins in Telegram.
+     */
+    public function createInviteLink(string $name, int $validDays = 30): ?string
+    {
+        if (! $this->isConfigured()) {
+            return null;
+        }
+        try {
+            $response = Http::asJson()->timeout(10)->post(self::API.$this->token().'/createChatInviteLink', [
+                'chat_id'      => $this->chatId(),
+                'name'         => mb_substr($name, 0, 32),
+                'member_limit' => 1,
+                'expire_date'  => now()->addDays($validDays)->getTimestamp(),
+            ]);
+            $link = $response->json('result.invite_link');
+            if (! $response->successful() || ! is_string($link)) {
+                Log::warning('Telegram invite link refused', ['status' => $response->status(), 'body' => $response->json('description')]);
+                return null;
+            }
+            return $link;
+        } catch (Throwable $e) {
+            Log::warning('Telegram invite link failed', ['error' => $e->getMessage()]);
+            return null;
+        }
+    }
+
+    /** Disables a link sent earlier (a new one replaces it). */
+    public function revokeInviteLink(string $link): void
+    {
+        if (! $this->isConfigured()) {
+            return;
+        }
+        try {
+            Http::asJson()->timeout(10)->post(self::API.$this->token().'/revokeChatInviteLink', [
+                'chat_id'     => $this->chatId(),
+                'invite_link' => $link,
+            ]);
+        } catch (Throwable $e) {
+            Log::info('Telegram invite link not revoked', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Points Telegram's chat_member updates (joins and departures) to $url.
+     * Returns a small report for the deploy log, including whether the bot
+     * may create invitation links.
+     *
+     * @return array<string, mixed>
+     */
+    public function registerWebhook(string $url): array
+    {
+        if (! $this->isConfigured()) {
+            return ['ok' => true, 'action' => 'skipped (telegram not configured)'];
+        }
+        $set = Http::asJson()->timeout(10)->post(self::API.$this->token().'/setWebhook', [
+            'url'             => $url,
+            'secret_token'    => $this->webhookSecret(),
+            'allowed_updates' => ['chat_member'],
+        ]);
+        $me = Http::timeout(10)->get(self::API.$this->token().'/getMe')->json('result.id');
+        $rights = $me
+            ? Http::timeout(10)->get(self::API.$this->token().'/getChatMember', ['chat_id' => $this->chatId(), 'user_id' => $me])->json('result')
+            : null;
+
+        return [
+            'ok'               => (bool) $set->json('ok'),
+            'webhook'          => $set->json('description'),
+            'bot_status'       => $rights['status'] ?? null,
+            'can_invite_users' => ($rights['status'] ?? null) === 'creator' || (bool) ($rights['can_invite_users'] ?? false),
+        ];
+    }
+
+    /** Header Telegram sends back on every webhook call (derived from the token). */
+    public function webhookSecret(): string
+    {
+        return hash_hmac('sha256', 'rene-telegram-webhook', $this->token());
+    }
+
+    public function chatIdMatches(int|string $chatId): bool
+    {
+        return $this->chatId() !== '' && (string) $chatId === $this->chatId();
     }
 
     /**

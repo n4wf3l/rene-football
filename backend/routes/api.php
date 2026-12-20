@@ -116,6 +116,11 @@ Route::post('/_maintenance/cron/purge',  [MaintenanceController::class, 'cronPur
 Route::post('/_maintenance/cron/birthdays', [MaintenanceController::class, 'cronBirthdays']);
 Route::get('/_maintenance/health',       [MaintenanceController::class, 'health']);
 
+// Telegram bot updates (joins / departures of the agency channel). Checked
+// with the secret header Telegram sends back, see TelegramWebhookController.
+Route::post('/telegram/webhook', [\App\Http\Controllers\Api\TelegramWebhookController::class, 'handle'])
+    ->middleware('throttle:120,1');
+
 // --- Authenticated admin ---
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);

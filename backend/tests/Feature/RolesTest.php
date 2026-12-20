@@ -75,16 +75,22 @@ class RolesTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $target->id, 'role' => 'scout']);
     }
 
-    public function test_superadmin_adds_a_member_who_gets_an_invitation(): void
+    public function test_superadmin_adds_a_member_who_gets_an_access_email(): void
     {
         Mail::fake();
 
+        // The temporary password is mandatory.
         $this->as('superadmin')
             ->postJson('/api/admin/members', ['name' => 'Nina Scout', 'email' => 'nina@ex.test', 'role' => 'scout'])
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+
+        $this->postJson('/api/admin/members', ['name' => 'Nina Scout', 'email' => 'nina@ex.test', 'role' => 'scout', 'password' => 'Provisoire2026'])
             ->assertCreated()
             ->assertJsonPath('data.role', 'scout')
+            ->assertJsonPath('data.must_change_password', true)
             ->assertJsonPath('data.invitation_pending', true)
-            ->assertJsonPath('invitation_sent', true);
+            ->assertJsonPath('email_sent', true)
+            ->assertJsonPath('telegram_invited', false);
 
         $this->assertDatabaseHas('users', ['email' => 'nina@ex.test', 'role' => 'scout', 'is_admin' => true]);
         $this->assertDatabaseHas('member_invitation_tokens', ['email' => 'nina@ex.test']);
@@ -107,6 +113,8 @@ class RolesTest extends TestCase
         ])->assertOk();
 
         $this->assertDatabaseMissing('member_invitation_tokens', ['email' => 'dana@ex.test']);
+        $this->assertNotNull($member->fresh()->password_changed_at);
+        $this->assertFalse($member->fresh()->must_change_password);
         $this->postJson('/api/admin/login', ['email' => 'dana@ex.test', 'password' => 'NouveauPass2026'])
             ->assertOk()
             ->assertJsonPath('user.role', 'analyst');
