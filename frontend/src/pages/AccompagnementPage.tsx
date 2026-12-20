@@ -226,31 +226,84 @@ function Plans({ plans, selected, onChoose }: PlansProps) {
 const LETTER_PARAGRAPHS = ['p1', 'p2', 'p3', 'p4'] as const
 const TERM_ITEMS = ['1', '2', '3', '4', '5', '6'] as const
 
+interface PlansAtGlanceProps {
+  plans: PublicSupportPlan[]
+  onChoose: (slug: string) => void
+}
+
+/** The formulas and their prices, beside the hero title. */
+function PlansAtGlance({ plans, onChoose }: PlansAtGlanceProps) {
+  const { t } = useTranslation()
+  const price = usePrice()
+  return (
+    <div className="min-w-0 rounded-3xl border border-stone-50/10 bg-stone-50/[0.04] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur lg:col-span-5">
+      <p className="px-4 pb-2 pt-3 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-stone-400">{t('support.plans.eyebrow')}</p>
+      <ul className="flex flex-col gap-1">
+        {plans.map((plan) => {
+          const { amount, period } = price(plan)
+          return (
+            <li key={plan.slug}>
+              <button
+                type="button"
+                onClick={() => onChoose(plan.slug)}
+                className={`group flex w-full items-center gap-4 rounded-2xl px-4 py-4 text-left transition hover:bg-stone-50/[0.07] active:translate-y-[1px] ${plan.is_highlighted ? 'bg-stone-50/[0.06] shadow-[inset_0_0_0_1px_rgba(147,197,253,0.25)]' : ''}`}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 font-display text-lg font-semibold text-stone-50">
+                    {plan.name}
+                    {plan.is_highlighted && (
+                      <span className="rounded-full bg-turf-300/15 px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-turf-200">{t('support.plans.recommended')}</span>
+                    )}
+                  </span>
+                  {plan.tagline && <span className="mt-0.5 line-clamp-2 text-xs text-stone-400">{plan.tagline}</span>}
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-mono text-xl font-semibold tabular-nums text-stone-50">{amount}</span>
+                  {period && <span className="block text-xs text-stone-400">{period}</span>}
+                </span>
+                <ArrowRight size={14} weight="bold" className="shrink-0 text-stone-500 transition group-hover:translate-x-0.5 group-hover:text-stone-200" />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="px-4 pb-3 pt-2 text-xs text-stone-400">{t('support.terms.short')}</p>
+    </div>
+  )
+}
+
 /** René's letter to the parents ("Renefootball – Propulseur de talents"), shown whole. */
 function Engagement() {
   const { t } = useTranslation()
   return (
-    <section aria-labelledby="lettre-title" className="bg-stone-100 py-16 dark:bg-zinc-950 lg:py-24">
+    <section aria-labelledby="lettre-title" className="relative z-10 -mt-14 pb-14 lg:-mt-20 lg:pb-20">
       <div className="container-page">
-        <article className="mx-auto max-w-3xl rounded-3xl border border-stone-200/80 bg-white px-7 py-10 shadow-diffusion dark:border-stone-50/10 dark:bg-zinc-900 sm:px-12 sm:py-14">
-          <header className="flex items-center gap-4 border-b border-stone-200/80 pb-6 dark:border-stone-50/10">
-            <BrandLogo size={40} />
-            <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-turf-800 dark:text-turf-300">
-              {t('support.engagement.eyebrow')}
+        <article className="grid gap-8 rounded-3xl border border-stone-200/80 bg-white p-7 shadow-diffusion dark:border-stone-50/10 dark:bg-zinc-900 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
+          <header className="lg:col-span-4">
+            <div className="flex items-center gap-3">
+              <BrandLogo size={36} />
+              <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-turf-800 dark:text-turf-300">
+                {t('support.engagement.eyebrow')}
+              </p>
+            </div>
+            <h2 id="lettre-title" className="mt-6 font-display text-3xl font-semibold leading-tight tracking-tight text-zinc-950 dark:text-stone-50 lg:text-4xl">
+              {t('support.engagement.title')}
+            </h2>
+            <p className="mt-6 hidden font-display text-base font-semibold text-zinc-950 dark:text-stone-50 lg:block">
+              {t('support.engagement.signature')}
             </p>
           </header>
-          <h2 id="lettre-title" className="mt-8 font-display text-3xl font-semibold tracking-tight text-zinc-950 dark:text-stone-50 lg:text-4xl">
-            {t('support.engagement.title')}
-          </h2>
-          <div className="mt-6 flex flex-col gap-5 text-base leading-relaxed text-zinc-700 dark:text-stone-300 lg:text-[1.0625rem]">
-            {LETTER_PARAGRAPHS.map((k) => <p key={k}>{t(`support.engagement.${k}`)}</p>)}
-            <p className="border-l-2 border-turf-700 pl-4 font-display text-xl font-semibold leading-snug text-zinc-950 dark:border-turf-300 dark:text-stone-50">
+          <div className="lg:col-span-8">
+            <div className="text-base leading-relaxed text-zinc-700 dark:text-stone-300 md:columns-2 md:gap-10">
+              {LETTER_PARAGRAPHS.map((k) => <p key={k} className="mb-5 break-inside-avoid">{t(`support.engagement.${k}`)}</p>)}
+            </div>
+            <p className="mt-3 border-l-2 border-turf-700 pl-4 font-display text-xl font-semibold leading-snug text-zinc-950 dark:border-turf-300 dark:text-stone-50 lg:text-2xl">
               {t('support.engagement.p5')}
             </p>
+            <p className="mt-6 font-display text-base font-semibold text-zinc-950 dark:text-stone-50 lg:hidden">
+              {t('support.engagement.signature')}
+            </p>
           </div>
-          <p className="mt-10 text-right font-display text-base font-semibold text-zinc-950 dark:text-stone-50">
-            {t('support.engagement.signature')}
-          </p>
         </article>
       </div>
     </section>
@@ -435,7 +488,8 @@ export default function AccompagnementPage() {
       {/* Hero */}
       <section className="relative overflow-hidden text-stone-100">
         <MeshGradient intensity="medium" />
-        <div className="container-page pb-12 pt-16 lg:pb-16 lg:pt-24">
+        <div className="container-page grid items-center gap-10 pb-24 pt-12 lg:grid-cols-12 lg:gap-12 lg:pb-32 lg:pt-16">
+          <div className="lg:col-span-7">
           <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-turf-300">{t('support.hero.eyebrow')}</span>
           <h1 className="mt-3 max-w-[22ch] font-display text-4xl font-semibold leading-[1.05] tracking-tightest text-stone-50 lg:text-6xl">
             {t('support.hero.title')}
@@ -449,13 +503,15 @@ export default function AccompagnementPage() {
             {t('support.hero.cta')}
             <ArrowRight size={14} weight="bold" />
           </button>
+          </div>
+          {plans && plans.length > 0 && <PlansAtGlance plans={plans} onChoose={choosePlan} />}
         </div>
       </section>
 
       <Engagement />
 
       {/* Plans */}
-      <section id="formules" className="scroll-mt-24 bg-stone-50 py-16 dark:bg-zinc-950 lg:py-24">
+      <section id="formules" className="scroll-mt-24 bg-stone-50 pb-16 pt-6 dark:bg-zinc-950 lg:pb-24 lg:pt-8">
         <div className="container-page">
           <div className="mb-10 max-w-2xl">
             <span className="eyebrow">{t('support.plans.eyebrow')}</span>
