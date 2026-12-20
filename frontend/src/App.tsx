@@ -22,6 +22,7 @@ const ActualitesPage     = lazy(() => import('./pages/ActualitesPage'))
 const ArticleDetailPage  = lazy(() => import('./pages/ArticleDetailPage'))
 const AProposPage        = lazy(() => import('./pages/AProposPage'))
 const AccompagnementPage = lazy(() => import('./pages/AccompagnementPage'))
+const ClubsPage          = lazy(() => import('./pages/ClubsPage'))
 const PublicPresentationPage = lazy(() => import('./pages/PublicPresentationPage'))
 const QuestionnairePage = lazy(() => import('./pages/QuestionnairePage'))
 const MentionsLegales    = lazy(() => import('./pages/legal/MentionsLegales'))
@@ -74,6 +75,7 @@ function App() {
                 <Route path="actualites/:slug" element={<ArticleDetailPage />} />
                 <Route path="a-propos" element={<AProposPage />} />
                 <Route path="accompagnement" element={<AccompagnementPage />} />
+                <Route path="clubs" element={<ClubsPage />} />
                 <Route path="contact" element={<ContactPage />} />
                 <Route path="mentions-legales" element={<MentionsLegales />} />
                 <Route path="confidentialite" element={<Confidentialite />} />

@@ -23,6 +23,7 @@
     "about": "Over ons",
     "contact": "Contact",
     "support": "Begeleiding",
+    "clubs": "Clubs",
     "adminLogin": "Agentschap-portaal",
     "adminDashboard": "Dashboard",
     "mobile": {
@@ -48,7 +49,8 @@
       "representation": "Spelersvertegenwoordiging",
       "contracts": "Contractonderhandelingen",
       "scouting": "Scouting & werving",
-      "career": "Carrièrebegeleiding"
+      "career": "Carrièrebegeleiding",
+      "clubs": "Partnerschappen en clubontwikkeling"
     },
     "contact": "Contact",
     "legal": {
@@ -1052,6 +1054,57 @@
       "sent": "Antwoorden verstuurd. Bedankt!",
       "sendFailed": "Versturen mislukt. Probeer opnieuw.",
       "saveFailed": "Uw laatste antwoorden konden niet worden opgeslagen."
+    }
+  },
+  "clubs": {
+    "seo": {
+      "title": "Commerciële ontwikkeling en partnerschappen met clubs",
+      "description": "Renefootball helpt voetbalclubs partners, sponsors en investeerders te vinden en bouwt bruggen tussen Europa en Afrika."
+    },
+    "hero": {
+      "eyebrow": "Clubs & partnerschappen",
+      "title": "Commerciële ontwikkeling en partnerschappen met clubs",
+      "paragraph": "Renefootball helpt voetbalclubs commerciële en strategische kansen te vinden en te ontwikkelen, door partners, sponsors, investeerders en nieuwe nationale en internationale samenwerkingen te zoeken.",
+      "cta": "Praat over uw club",
+      "secondary": "Onze rol"
+    },
+    "network": {
+      "label": "Wat we voor clubs zoeken",
+      "items": {
+        "partners": "Partners",
+        "sponsors": "Sponsors",
+        "investors": "Investeerders",
+        "international": "Nationale en internationale samenwerkingen"
+      },
+      "europe": "Europa",
+      "africa": "Afrika",
+      "bridge": "Commerciële bruggen tussen de Europese en Afrikaanse markten."
+    },
+    "role": {
+      "eyebrow": "Onze rol",
+      "title": "Wat Renefootball voor uw club doet",
+      "intro": "Onze rol bestaat onder meer uit:",
+      "items": {
+        "1": "Investeerders en commerciële partners vinden en met de clubs in contact brengen.",
+        "2": "Sponsors en financieringsmogelijkheden zoeken.",
+        "3": "Strategische partnerschappen uitbouwen met bedrijven en spelers uit de sportsector.",
+        "4": "Onderhandelingen en commerciële relaties vergemakkelijken.",
+        "5": "Kansen voor sportieve en economische ontwikkeling vinden.",
+        "6": "Commerciële bruggen slaan tussen de Europese en Afrikaanse markten."
+      }
+    },
+    "facilitator": {
+      "eyebrow": "Bemiddelaar en zakenaanbrenger",
+      "body": "Dankzij zijn netwerk en zijn kennis van het internationale voetbal treedt Renefootball op als bemiddelaar en zakenaanbrenger om nieuwe kansen voor clubs te creëren."
+    },
+    "mission": {
+      "label": "Onze missie",
+      "body": "Strategische verbindingen leggen, duurzame partnerschappen uitbouwen en nieuwe kansen creëren voor voetbalclubs."
+    },
+    "cta": {
+      "title": "Een partnerschapsproject voor uw club?",
+      "body": "Stel ons uw club voor en vertel wat u zoekt: we nemen snel contact met u op.",
+      "button": "Contacteer ons"
     }
   }
 }

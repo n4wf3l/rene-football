@@ -40,6 +40,7 @@ class PublicPageController extends Controller
         'actualites' => ['Actualités', 'Transferts, signatures, profils. Les nouvelles autour des joueurs qu\'on accompagne. Publié quand on a quelque chose à dire.'],
         'a-propos' => ['À propos', 'Rene Football, agence de football fondée par René Jacob Yougbaré en 2010 au Luxembourg. Représentation, scouting, accompagnement long terme.'],
         'accompagnement' => ['Accompagnement des jeunes joueurs', 'Trois formules d\'accompagnement pour les jeunes joueurs et leurs familles : suivi sportif, conseils de carrière et mise en relation avec les clubs.'],
+        'clubs' => ['Développement commercial et partenariats avec les clubs', 'Renefootball accompagne les clubs de football dans la recherche de partenaires, de sponsors et d\'investisseurs, et crée des passerelles entre l\'Europe et l\'Afrique.'],
         'contact' => ['Contact', 'Joueur, parent, club ou média : contactez Rene Football. Agence de football basée au Luxembourg, agent FIFA licencié depuis 2010.'],
         'mentions-legales' => ['Mentions légales', self::DEFAULT_DESCRIPTION],
         'confidentialite' => ['Politique de confidentialité', 'Ce que Rene Football collecte, pourquoi, combien de temps, et vos droits (RGPD, CNPD Luxembourg).'],

@@ -134,6 +134,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => "$base/joueurs",    'changefreq' => 'weekly',  'priority' => '0.9'],
         ['loc' => "$base/a-propos",   'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => "$base/actualites", 'changefreq' => 'weekly',  'priority' => '0.8'],
+        ['loc' => "$base/clubs",      'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => "$base/contact",    'changefreq' => 'monthly', 'priority' => '0.7'],
     ];
 
@@ -252,7 +253,7 @@ TXT;
  */
 Route::withoutMiddleware('web')->group(function () {
     Route::get('/{page}', [PublicPageController::class, 'page'])
-        ->where('page', 'joueurs|actualites|a-propos|accompagnement|contact|mentions-legales|confidentialite|cookies');
+        ->where('page', 'joueurs|actualites|a-propos|accompagnement|clubs|contact|mentions-legales|confidentialite|cookies');
     Route::get('/actualites/{slug}', [PublicPageController::class, 'article'])->where('slug', '[A-Za-z0-9-]+');
     Route::get('/joueurs/{slug}', [PublicPageController::class, 'player'])->where('slug', '[A-Za-z0-9-]+');
 });

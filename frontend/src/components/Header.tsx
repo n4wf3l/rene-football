@@ -25,7 +25,7 @@ import { useAppSettings } from '../lib/useAppSettings'
 interface NavItem {
   to: string
   /** i18next key resolved on render — labels swap live when the user picks a language. */
-  labelKey: 'nav.home' | 'nav.players' | 'nav.news' | 'nav.about' | 'nav.support'
+  labelKey: 'nav.home' | 'nav.players' | 'nav.news' | 'nav.about' | 'nav.support' | 'nav.clubs'
   end?: boolean
 }
 
@@ -40,6 +40,9 @@ const NAV: NavItem[] = [
 
 /** Shown once the agency switches on a support formula in the admin. */
 const SUPPORT_NAV: NavItem = { to: '/accompagnement', labelKey: 'nav.support' }
+
+/** Commercial development and partnerships for clubs. */
+const CLUBS_NAV: NavItem = { to: '/clubs', labelKey: 'nav.clubs' }
 
 /*
  * Solid dark Contact CTA - same DNA as the hero's "Découvrir nos joueurs"
@@ -309,7 +312,7 @@ function Header() {
   const { isAuthenticated, user } = useAuth()
   const isAdmin = isAuthenticated && Boolean(user?.is_admin)
   const { settings } = useAppSettings()
-  const navItems = settings.features?.support ? [...NAV, SUPPORT_NAV] : NAV
+  const navItems = settings.features?.support ? [...NAV, SUPPORT_NAV, CLUBS_NAV] : [...NAV, CLUBS_NAV]
   const isDark = useIsDark()
   const adminLabel = isAdmin ? t('nav.adminDashboard') : t('nav.adminLogin')
   // When a page opts in via useDarkHero() we treat the navbar as if we were
