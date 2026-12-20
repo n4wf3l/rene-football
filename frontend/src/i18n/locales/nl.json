@@ -298,6 +298,19 @@
     }
   },
   "news": {
+    "featured": "Uitgelicht",
+    "count_one": "artikel",
+    "count_other": "artikels",
+    "readArticle": "Lees het artikel",
+    "allTopics": "Alle onderwerpen",
+    "categoryLabel": "Categorie: {{category}}",
+    "loadError": "Het nieuws kon niet worden geladen.",
+    "cta": {
+      "eyebrow": "Blijf in contact",
+      "title": "Volgt u het agentschap? Laten we praten.",
+      "body": "Journalist, scout, geïnteresseerde speler: ons team beantwoordt elke onderbouwde vraag persoonlijk.",
+      "button": "Contacteer ons"
+    },
     "seo": {
       "title": "Nieuws",
       "description": "Transfers, contracten, profielen. Wat er gebeurt rond de spelers die we begeleiden. Gepubliceerd wanneer we iets te zeggen hebben."

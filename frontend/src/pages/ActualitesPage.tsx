@@ -23,11 +23,10 @@ const FADE_UP = {
   show:   { opacity: 1, y: 0 },
 }
 
-const FR_DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-function formatDate(iso: string | null): string {
+function formatDate(iso: string | null, lang: string | undefined): string {
   if (!iso) return ''
   const d = new Date(iso)
-  return isNaN(d.getTime()) ? '' : FR_DATE.format(d)
+  return isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
 }
 
 interface CategoryBadgeProps {
@@ -36,6 +35,7 @@ interface CategoryBadgeProps {
 }
 
 function CategoryBadge({ category, tone = 'dark' }: CategoryBadgeProps) {
+  const { t } = useTranslation()
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.65rem] font-mono uppercase tracking-wider ${
@@ -45,7 +45,7 @@ function CategoryBadge({ category, tone = 'dark' }: CategoryBadgeProps) {
       }`}
     >
       <Tag size={10} weight="bold" />
-      {category}
+      {t(`news.categories.${category}`, { defaultValue: category })}
     </span>
   )
 }
@@ -68,6 +68,7 @@ interface HeroArticleProps {
 }
 
 function HeroArticle({ article }: HeroArticleProps) {
+  const { t, i18n } = useTranslation()
   return (
     <ArticleCardWrapper article={article}>
       <motion.div
@@ -92,7 +93,7 @@ function HeroArticle({ article }: HeroArticleProps) {
         <div className="lg:col-span-5">
           <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-stone-400">
             <CalendarBlank size={13} weight="regular" />
-            <span className="font-mono">{formatDate(article.published_at)}</span>
+            <span className="font-mono">{formatDate(article.published_at, i18n.resolvedLanguage)}</span>
           </div>
           <h2 className="mt-4 font-display font-semibold text-3xl lg:text-5xl tracking-tight leading-[1.08] text-zinc-950 dark:text-stone-50 max-w-[18ch]">
             {article.title}
@@ -103,7 +104,7 @@ function HeroArticle({ article }: HeroArticleProps) {
             </p>
           )}
           <div className="mt-7 inline-flex items-center gap-2 text-sm text-zinc-950 dark:text-stone-100 font-medium border-b border-zinc-950/30 dark:border-stone-50/30 pb-1 group-hover:border-turf-700 dark:group-hover:border-turf-300 transition">
-            Lire l'article
+            {t('news.readArticle')}
             <ArrowUpRight size={14} weight="bold" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
         </div>
@@ -118,6 +119,7 @@ interface ArticleCardProps {
 }
 
 function ArticleCard({ article, span = '' }: ArticleCardProps) {
+  const { i18n } = useTranslation()
   return (
     <motion.li variants={FADE_UP} transition={{ type: 'spring', stiffness: 110, damping: 22 }} className={span}>
       <ArticleCardWrapper article={article}>
@@ -134,7 +136,7 @@ function ArticleCard({ article, span = '' }: ArticleCardProps) {
         <div className="mt-4">
           <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-stone-400">
             <CalendarBlank size={12} weight="regular" />
-            <span className="font-mono">{formatDate(article.published_at)}</span>
+            <span className="font-mono">{formatDate(article.published_at, i18n.resolvedLanguage)}</span>
             {article.player && (
               <>
                 <span className="text-zinc-300 dark:text-stone-600">·</span>
@@ -159,7 +161,8 @@ function ArticleCard({ article, span = '' }: ArticleCardProps) {
 }
 
 function ActualitesPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? 'fr'
   const [articles, setArticles] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -168,12 +171,12 @@ function ActualitesPage() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    api.get<ArticlesResponse>('/articles')
+    api.get<ArticlesResponse>(`/articles?lang=${lang}`)
       .then((res) => { if (!cancelled) setArticles(res.data) })
-      .catch(() => { if (!cancelled) setError('Impossible de charger les actualités.') })
+      .catch(() => { if (!cancelled) setError(t('news.loadError')) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [])
+  }, [lang])
 
   // Backend already orders featured-first then by published_at desc.
   const featured = articles.find((a) => a.featured) ?? null
@@ -240,7 +243,7 @@ function ActualitesPage() {
             <span className="text-zinc-900 dark:text-stone-100 tabular-nums mr-2">
               {filtered.length + (showFeatured ? 1 : 0)}
             </span>
-            articles
+            {t('news.count', { count: filtered.length + (showFeatured ? 1 : 0) })}
           </span>
         </div>
       </section>
@@ -249,7 +252,7 @@ function ActualitesPage() {
       {showFeatured && featured && (
         <section className="bg-stone-50 dark:bg-zinc-950 pt-12 lg:pt-16 pb-8 lg:pb-10 transition-colors">
           <div className="container-page">
-            <span className="eyebrow mb-6 inline-block">À la une</span>
+            <span className="eyebrow mb-6 inline-block">{t('news.featured')}</span>
             <HeroArticle article={featured} />
           </div>
         </section>
@@ -279,7 +282,7 @@ function ActualitesPage() {
           <div className="container-page">
             <div className="flex items-center justify-between mb-8">
               <span className="font-mono uppercase tracking-[0.18em] text-[0.65rem] text-zinc-500 dark:text-stone-500">
-                {category === 'Tous' ? 'Tous les sujets' : `Catégorie : ${category}`}
+                {category === 'Tous' ? t('news.allTopics') : t('news.categoryLabel', { category: t(`news.categories.${category}`, { defaultValue: category }) })}
               </span>
             </div>
 
@@ -327,14 +330,13 @@ function ActualitesPage() {
         <MeshGradient intensity="subtle" />
         <div className="container-page grid lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8">
-            <span className="eyebrow text-turf-300">Restons en contact</span>
+            <span className="eyebrow text-turf-300">{t('news.cta.eyebrow')}</span>
             <AnimatedUnderline className="mt-2" />
             <h2 className="mt-3 font-display font-semibold text-3xl lg:text-5xl leading-tight tracking-tight">
-              Vous suivez l'agence ? Échangeons.
+              {t('news.cta.title')}
             </h2>
             <p className="mt-4 max-w-[55ch] text-stone-400 leading-relaxed">
-              Journaliste, recruteur, joueur intéressé : notre équipe
-              répond personnellement à toute demande argumentée.
+              {t('news.cta.body')}
             </p>
           </div>
           <div className="lg:col-span-4 lg:justify-self-end">
@@ -342,7 +344,7 @@ function ActualitesPage() {
               to="/contact"
               className="btn bg-stone-50 text-zinc-950 hover:bg-stone-200 text-sm px-5 py-3"
             >
-              Nous contacter
+              {t('news.cta.button')}
               <ArrowUpRight size={16} weight="bold" />
             </Link>
           </div>

@@ -102,9 +102,15 @@ Règles :
   autres locales (en, de, nl, lb) dans le même commit. Un site partiel
   cassé en LB n'est pas acceptable — mieux vaut du texte anglais de repli
   qu'un message hardcodé qui contourne le système.
-- Pour du contenu venant de la BDD (bios, articles, noms de partenaires),
+- Pour du contenu venant de la BDD (bios, noms de partenaires, formules),
   garder le contenu en français : c'est une donnée saisie par l'agence,
   pas du chrome UI. Ne pas essayer de "traduire" à la volée.
+- **Exception — articles** : la colonne `articles.translations`
+  (`{ "en": { title, excerpt, content }, … }`) porte des traductions
+  rédigées, ajoutées par migration de contenu. L'API publique sert la langue
+  demandée via `?lang=` (repli sur le texte saisi dans l'admin) et ne
+  renvoie jamais le JSON brut. Les pages qui chargent des articles passent
+  `?lang=${i18n.resolvedLanguage}` et rechargent au changement de langue.
 - Séparateurs numériques et dates : utiliser
   `toLocaleString(i18n.resolvedLanguage, …)` ou
   `Intl.DateTimeFormat(i18n.resolvedLanguage, …)`, jamais de format
