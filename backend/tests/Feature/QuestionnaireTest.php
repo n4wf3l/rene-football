@@ -39,6 +39,8 @@ class QuestionnaireTest extends TestCase
         $list = $this->actingAs($admin, 'sanctum')->getJson('/api/admin/questionnaires')->assertOk();
         $list->assertJsonPath('data.0.recipient', 'René')
             ->assertJsonPath('templates.0.key', 'accompagnement')
+            ->assertJsonCount(8, 'templates.0.sections')
+            ->assertJsonPath('templates.0.sections.1.questions.0.type', 'matrix')
             ->assertJsonMissingPath('data.0.code')
             ->assertJsonMissingPath('data.0.code_hash');
     }
