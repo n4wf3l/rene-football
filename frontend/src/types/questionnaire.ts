@@ -65,4 +65,6 @@ export interface AdminQuestionnaire {
 export interface QuestionnaireTemplate {
   key: string
   title: string
+  intro: string
+  sections: QSection[]
 }

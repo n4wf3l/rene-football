@@ -22,7 +22,7 @@ class AdminQuestionnaireController extends Controller
         return response()->json([
             'data'      => $rows->map(fn (Questionnaire $q) => $this->present($q))->values(),
             'templates' => collect(QuestionnaireTemplates::all())
-                ->map(fn ($t, $key) => ['key' => $key, 'title' => $t['title']])
+                ->map(fn ($t, $key) => ['key' => $key, 'title' => $t['title'], 'intro' => $t['intro'], 'sections' => $t['sections']])
                 ->values(),
         ]);
     }

@@ -16,7 +16,7 @@ import { api } from '../../api/client'
 import { INPUT_BASE } from '../../components/FormFields'
 import { useConfirm } from '../../components/ConfirmProvider'
 import { useToast } from '../../components/ToastProvider'
-import type { AdminQuestionnaire, QuestionnaireTemplate } from '../../types/questionnaire'
+import type { AdminQuestionnaire, QQuestion, QuestionnaireTemplate } from '../../types/questionnaire'
 
 /**
  * Private questionnaires: create a link + code for someone (e.g. René for the
@@ -48,6 +48,8 @@ export default function AdminQuestionnaires() {
   const [creating, setCreating] = useState(false)
   const [fresh, setFresh] = useState<AdminQuestionnaire | null>(null)
   const [reading, setReading] = useState<AdminQuestionnaire | null>(null)
+  const current = templates.find((t) => t.key === template) ?? null
+  const questionCount = current?.sections.reduce((n, sec) => n + sec.questions.length, 0) ?? 0
 
   const load = useCallback(async () => {
     try {
@@ -175,7 +177,9 @@ export default function AdminQuestionnaires() {
           {rows === null && <li className="p-6 text-sm text-zinc-500">Chargement…</li>}
           {rows?.length === 0 && (
             <li className="p-8 text-center text-sm text-zinc-500 dark:text-stone-400">
-              Aucun questionnaire pour l’instant. Créez un lien ci-dessus, puis envoyez-le avec son code.
+              Aucun lien envoyé pour l’instant.
+              {current && <> Les {questionCount} questions de « {current.title} » sont prêtes, voir à droite.</>}
+              <br />Tapez le prénom dans « Pour qui », créez le lien, puis envoyez-le avec son code.
             </li>
           )}
           {rows?.map((q) => {
@@ -218,6 +222,8 @@ export default function AdminQuestionnaires() {
             <Brief text={reading.brief} />
           </aside>
         )}
+
+        {!reading?.brief && current && <Questions template={current} count={questionCount} />}
       </div>
     </div>
   )
@@ -287,6 +293,75 @@ function IconButton({ label, danger, onClick, children }: IconButtonProps) {
     >
       {children}
     </button>
+  )
+}
+
+interface QuestionsProps {
+  template: QuestionnaireTemplate
+  count: number
+}
+
+/** What the person will see: every section, question and choice of the template. */
+function Questions({ template, count }: QuestionsProps) {
+  return (
+    <aside className="self-start rounded-2xl border border-stone-200 bg-white dark:border-stone-50/10 dark:bg-zinc-900/60 xl:sticky xl:top-16 xl:max-h-[calc(100dvh-5rem)] xl:overflow-y-auto">
+      <div className="sticky top-0 z-10 border-b border-stone-200 bg-white/95 px-5 py-3 backdrop-blur dark:border-stone-50/10 dark:bg-zinc-900/95">
+        <p className="font-medium text-zinc-950 dark:text-stone-50">Les questions envoyées</p>
+        <p className="text-xs text-zinc-500 dark:text-stone-400">
+          {template.title} · {template.sections.length} parties · {count} questions, tout se coche
+        </p>
+      </div>
+      <div className="space-y-6 px-5 py-5 text-sm text-zinc-700 dark:text-stone-300">
+        <p className="text-zinc-500 dark:text-stone-400">{template.intro}</p>
+        {template.sections.map((sec, i) => (
+          <section key={sec.id}>
+            <h4 className="border-b border-stone-200 pb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-turf-800 dark:border-stone-50/10 dark:text-turf-300">
+              <span className="mr-2 font-mono text-zinc-400">{String(i + 1).padStart(2, '0')}</span>{sec.title}
+            </h4>
+            <ol className="mt-3 space-y-4">
+              {sec.questions.map((q) => <QuestionPreview key={q.id} q={q} />)}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </aside>
+  )
+}
+
+const KIND: Record<QQuestion['type'], string> = {
+  multi: 'plusieurs choix',
+  single: 'un seul choix',
+  matrix: 'grille à cocher',
+  fields: 'à remplir',
+  text: 'texte libre',
+}
+
+function QuestionPreview({ q }: { q: QQuestion }) {
+  const chips = (labels: string[]) => (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {labels.map((l) => (
+        <span key={l} className="rounded-md border border-stone-200 bg-stone-50 px-2 py-1 text-xs text-zinc-700 dark:border-stone-50/10 dark:bg-stone-50/[0.04] dark:text-stone-300">{l}</span>
+      ))}
+    </div>
+  )
+  return (
+    <li>
+      <p className="font-medium text-zinc-950 dark:text-stone-50">
+        {q.label}
+        <span className="ml-2 text-xs font-normal text-zinc-400">
+          {KIND[q.type]}{q.type === 'multi' && q.max ? `, ${q.max} au plus` : ''}
+        </span>
+      </p>
+      {q.help && <p className="mt-0.5 text-xs text-zinc-500 dark:text-stone-400">{q.help}</p>}
+      {(q.type === 'multi' || q.type === 'single') && chips(q.options.map((o) => o.label))}
+      {q.type === 'fields' && chips(q.fields.map((f) => f.label + (f.placeholder ? ` (${f.placeholder})` : '')))}
+      {q.type === 'matrix' && (
+        <>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-stone-400">Une case par formule : {q.columns.map((c) => c.label).join(' / ')}</p>
+          {chips(q.rows.map((r) => r.label))}
+        </>
+      )}
+    </li>
   )
 }
 
