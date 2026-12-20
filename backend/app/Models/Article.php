@@ -24,7 +24,14 @@ class Article extends Model
         'player_id',
         'is_published',
         'published_at',
+        'translations',
     ];
+
+    /** Languages the site is offered in; an article may carry a translation for each. */
+    public const LOCALES = ['fr', 'en', 'de', 'nl', 'lb'];
+
+    /** Fields a translation can override. */
+    public const TRANSLATABLE = ['title', 'excerpt', 'content'];
 
     protected function casts(): array
     {
@@ -32,7 +39,27 @@ class Article extends Model
             'featured'     => 'boolean',
             'is_published' => 'boolean',
             'published_at' => 'datetime',
+            'translations' => 'array',
         ];
+    }
+
+    /**
+     * Public copy in the visitor's language: each translated field replaces
+     * the admin text, a missing one keeps it. The translations themselves are
+     * not sent to the public.
+     */
+    public function localized(?string $locale): static
+    {
+        $t = $locale && in_array($locale, self::LOCALES, true)
+            ? ($this->translations[$locale] ?? [])
+            : [];
+        foreach (self::TRANSLATABLE as $field) {
+            if (is_string($t[$field] ?? null) && trim($t[$field]) !== '') {
+                $this->setAttribute($field, $t[$field]);
+            }
+        }
+
+        return $this->makeHidden('translations');
     }
 
     public function getRouteKeyName(): string

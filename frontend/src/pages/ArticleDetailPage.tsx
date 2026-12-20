@@ -151,6 +151,8 @@ function Gallery({ images }: GalleryProps) {
 
 export default function ArticleDetailPage() {
   const { t, i18n } = useTranslation()
+  // Articles carry translations: the API answers in the visitor's language.
+  const lang = i18n.resolvedLanguage ?? 'fr'
   useDarkHero()
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
@@ -169,7 +171,7 @@ export default function ArticleDetailPage() {
     let cancelled = false
     setLoading(true)
     setNotFound(false)
-    api.get<ArticleResponse>(`/articles/${slug}`)
+    api.get<ArticleResponse>(`/articles/${slug}?lang=${lang}`)
       .then((res) => {
         if (cancelled) return
         setArticle(res.data)
@@ -190,7 +192,7 @@ export default function ArticleDetailPage() {
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [slug, navigate])
+  }, [slug, lang, navigate])
 
   if (loading) {
     return (

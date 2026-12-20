@@ -31,6 +31,12 @@ export interface ArticleImage {
   updated_at?: string
 }
 
+export interface ArticleTranslation {
+  title?: string
+  excerpt?: string
+  content?: string
+}
+
 export interface Article {
   id: number
   slug: string
@@ -45,6 +51,8 @@ export interface Article {
   published_at: string | null
   created_at?: string
   updated_at?: string
+  /** Admin only: per-language copy (en, de, nl, lb, fr). The public API sends the visitor's language instead. */
+  translations?: Partial<Record<string, ArticleTranslation>> | null
 
   player?: ArticlePlayerLoop | null
   images?: ArticleImage[]

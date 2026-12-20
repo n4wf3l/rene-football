@@ -25,14 +25,19 @@ class ArticleController extends Controller
             $query->whereHas('player', fn ($q) => $q->where('slug', $playerSlug));
         }
 
-        return response()->json(['data' => $query->get()]);
+        $lang = $request->query('lang');
+
+        return response()->json([
+            'data' => $query->get()->map(fn (Article $a) => $a->localized(is_string($lang) ? $lang : null)),
+        ]);
     }
 
     /**
      * Also answers a former slug (title edited since): the article comes back
      * with its current slug, which the SPA puts in the address bar.
+     * `?lang=en` (and the other site languages) returns the translation.
      */
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
         $article = Article::where('slug', $slug)->where('is_published', true)->first()
             ?? Article::publishedFormerlyAt($slug);
@@ -49,6 +54,8 @@ class ArticleController extends Controller
             'clips.player:id,slug,name',
         ]);
 
-        return response()->json(['data' => $article]);
+        $lang = $request->query('lang');
+
+        return response()->json(['data' => $article->localized(is_string($lang) ? $lang : null)]);
     }
 }

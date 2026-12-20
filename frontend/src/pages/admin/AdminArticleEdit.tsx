@@ -93,6 +93,7 @@ export default function AdminArticleEdit({ creating = false }: { creating?: bool
   const [loading, setLoading] = useState(!creating)
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const translatedIn = Object.keys(form?.translations ?? {}).map((l) => l.toUpperCase())
 
   // Cover file state - separate from form so we can show a preview without
   // mutating the persisted cover_url until save.
@@ -398,6 +399,14 @@ export default function AdminArticleEdit({ creating = false }: { creating?: bool
         {errors._global && (
           <div className="px-4 py-3 rounded-xl bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300 text-sm">
             {errors._global}
+          </div>
+        )}
+
+        {translatedIn.length > 0 && (
+          <div className="px-4 py-3 rounded-xl bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200 text-sm leading-relaxed">
+            <strong className="font-semibold">Article traduit ({translatedIn.join(', ')}).</strong>{' '}
+            Les visiteurs voient la traduction de leur langue. Si vous modifiez le titre, le chapô ou le texte ici,
+            les traductions ne suivent pas : demandez leur mise à jour.
           </div>
         )}
 

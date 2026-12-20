@@ -298,6 +298,19 @@
     }
   },
   "news": {
+    "featured": "À la une",
+    "count_one": "article",
+    "count_other": "articles",
+    "readArticle": "Lire l'article",
+    "allTopics": "Tous les sujets",
+    "categoryLabel": "Catégorie : {{category}}",
+    "loadError": "Impossible de charger les actualités.",
+    "cta": {
+      "eyebrow": "Restons en contact",
+      "title": "Vous suivez l'agence ? Échangeons.",
+      "body": "Journaliste, recruteur, joueur intéressé : notre équipe répond personnellement à toute demande argumentée.",
+      "button": "Nous contacter"
+    },
     "seo": {
       "title": "Actualités",
       "description": "Transferts, signatures, profils. Les nouvelles autour des joueurs qu'on accompagne. Publié quand on a quelque chose à dire."

@@ -14,6 +14,39 @@ class ArticleTest extends TestCase
 
     /* -------------------- Public endpoints -------------------- */
 
+    public function test_articles_are_served_in_the_visitor_language(): void
+    {
+        Article::factory()->create([
+            'slug'         => 'signature',
+            'title'        => 'Il signe',
+            'excerpt'      => 'Chapô',
+            'content'      => 'Texte',
+            'translations' => [
+                'en' => ['title' => 'He signs', 'excerpt' => 'Standfirst', 'content' => 'Body'],
+                'de' => ['title' => 'Er unterschreibt'],
+            ],
+        ]);
+
+        $this->getJson('/api/articles/signature?lang=en')->assertOk()
+            ->assertJsonPath('data.title', 'He signs')
+            ->assertJsonPath('data.content', 'Body')
+            ->assertJsonMissingPath('data.translations');
+
+        // A field without translation keeps the admin text.
+        $this->getJson('/api/articles/signature?lang=de')
+            ->assertJsonPath('data.title', 'Er unterschreibt')
+            ->assertJsonPath('data.excerpt', 'Chapô');
+
+        // No translation for the language, or an unknown one: the admin text.
+        $this->getJson('/api/articles/signature?lang=lb')->assertJsonPath('data.title', 'Il signe');
+        $this->getJson('/api/articles/signature?lang=xx')->assertJsonPath('data.title', 'Il signe');
+        $this->getJson('/api/articles/signature')->assertJsonMissingPath('data.translations');
+
+        $this->getJson('/api/articles?lang=en')->assertOk()
+            ->assertJsonPath('data.0.title', 'He signs')
+            ->assertJsonMissingPath('data.0.translations');
+    }
+
     public function test_public_index_returns_only_published_articles(): void
     {
         Article::factory()->create(['title' => 'Published Article']);

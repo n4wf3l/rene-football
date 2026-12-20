@@ -298,6 +298,19 @@
     }
   },
   "news": {
+    "featured": "Im Fokus",
+    "count_one": "Artikel",
+    "count_other": "Artikel",
+    "readArticle": "Artikel lesen",
+    "allTopics": "Alle Themen",
+    "categoryLabel": "Kategorie: {{category}}",
+    "loadError": "Die News konnten nicht geladen werden.",
+    "cta": {
+      "eyebrow": "In Kontakt bleiben",
+      "title": "Sie verfolgen die Agentur? Lassen Sie uns sprechen.",
+      "body": "Journalist, Scout, interessierter Spieler: Unser Team beantwortet jede begründete Anfrage persönlich.",
+      "button": "Kontakt aufnehmen"
+    },
     "seo": {
       "title": "Aktuelles",
       "description": "Transfers, Verpflichtungen, Profile. Was rund um die Spieler passiert, die wir betreuen. Veröffentlicht, wenn wir etwas zu sagen haben."

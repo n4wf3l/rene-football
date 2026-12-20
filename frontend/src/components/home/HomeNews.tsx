@@ -21,18 +21,19 @@ const MAX_ARTICLES = 4
  */
 function HomeNews() {
   const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage ?? 'fr'
   const reduce = useReducedMotion()
   const [articles, setArticles] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
-    api.get<ArticlesResponse>('/articles')
+    api.get<ArticlesResponse>(`/articles?lang=${lang}`)
       .then((res) => { if (!cancelled) setArticles((res.data ?? []).slice(0, MAX_ARTICLES)) })
       .catch(() => { if (!cancelled) setArticles([]) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [])
+  }, [lang])
 
   if (!loading && articles.length === 0) return null
 

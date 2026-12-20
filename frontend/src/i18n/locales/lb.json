@@ -298,6 +298,19 @@
     }
   },
   "news": {
+    "featured": "Am Fokus",
+    "count_one": "Artikel",
+    "count_other": "Artikelen",
+    "readArticle": "Den Artikel liesen",
+    "allTopics": "All Theemen",
+    "categoryLabel": "Kategorie: {{category}}",
+    "loadError": "D’Neiegkeete konnten net geluede ginn.",
+    "cta": {
+      "eyebrow": "Mir bleiwen a Kontakt",
+      "title": "Dir verfollegt d’Agence? Loosst eis schwätzen.",
+      "body": "Journalist, Scout, interesséierte Spiller: eis Equipe äntwert perséinlech op all begrënnt Ufro.",
+      "button": "Kontakt ophuelen"
+    },
     "seo": {
       "title": "Aktualitéit",
       "description": "Transferten, Ënnerschrëften, Profiler. Wat ronderëm eis Spiller geschitt. Publizéiert wa mir eppes ze soen hunn."

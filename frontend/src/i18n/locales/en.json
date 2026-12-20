@@ -298,6 +298,19 @@
     }
   },
   "news": {
+    "featured": "Featured",
+    "count_one": "article",
+    "count_other": "articles",
+    "readArticle": "Read the article",
+    "allTopics": "All topics",
+    "categoryLabel": "Category: {{category}}",
+    "loadError": "Unable to load the news.",
+    "cta": {
+      "eyebrow": "Stay in touch",
+      "title": "Following the agency? Let’s talk.",
+      "body": "Journalist, recruiter, interested player: our team personally answers every well-argued request.",
+      "button": "Contact us"
+    },
     "seo": {
       "title": "News",
       "description": "Transfers, signings, profiles. What's happening around the players we support. Published when we have something to say."
