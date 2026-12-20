@@ -14,6 +14,12 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     /** Back-office roles; labels are the French names shown in the admin. */
+    /** Rule for any password chosen in the back-office (reset, temporary, change). */
+    public static function passwordRule(): \Illuminate\Validation\Rules\Password
+    {
+        return \Illuminate\Validation\Rules\Password::min(10)->letters()->numbers();
+    }
+
     public const ROLES = [
         'superadmin' => 'Superadmin',
         'admin'      => 'Admin',
@@ -25,6 +31,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'must_change_password',
         'is_admin',
         'role',
         'is_head_of_scouting',
@@ -42,6 +49,7 @@ class User extends Authenticatable
             'email_verified_at'     => 'datetime',
             'password'              => 'hashed',
             'is_admin'              => 'boolean',
+            'must_change_password'  => 'boolean',
             'is_head_of_scouting'   => 'boolean',
             'scouting_scope'        => 'array',
         ];

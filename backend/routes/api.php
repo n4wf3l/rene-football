@@ -122,6 +122,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 
     Route::get('/analytics', [AdminAnalyticsController::class, 'overview']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/password', [AuthController::class, 'changePassword']);
 
     Route::get('/players', [AdminPlayerController::class, 'index']);
     Route::post('/players', [AdminPlayerController::class, 'store']);
@@ -179,6 +180,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
         Route::patch('/members/{member}',            [AdminMemberController::class, 'update']);
         Route::delete('/members/{member}',           [AdminMemberController::class, 'destroy']);
         Route::post('/members/{member}/invitation',  [AdminMemberController::class, 'invite']);
+        Route::post('/members/{member}/temporary-password', [AdminMemberController::class, 'temporaryPassword']);
     });
 
     // Private questionnaires: link + code to send, answers as a brief.

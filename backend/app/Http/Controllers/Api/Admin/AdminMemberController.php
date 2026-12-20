@@ -19,9 +19,12 @@ use Throwable;
 /**
  * Back-office members (superadmin only, see routes/api.php).
  *
- * A new member gets no password from anyone: an invitation email carries a
- * one-time link (72 h, 'invitations' broker) to choose it on
- * /admin/reinitialiser. A superadmin can't change their own role nor
+ * A new member gets either an invitation email with a one-time link (72 h,
+ * 'invitations' broker) to choose their password on /admin/reinitialiser, or
+ * a temporary password typed by the superadmin and handed over in person:
+ * the member then has to replace it at the first login.
+ * A superadmin can also set a new temporary password for a member who lost
+ * theirs. A superadmin can't change their own role nor
  * delete their own account, so there is always at least one superadmin.
  */
 class AdminMemberController extends Controller
@@ -45,12 +48,21 @@ class AdminMemberController extends Controller
             'name'  => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
             'role'  => ['required', Rule::in(array_keys(User::ROLES))],
+            'password' => ['nullable', 'string', User::passwordRule()],
         ], $this->messages());
 
+        $temporary = $data['password'] ?? null;
+        unset($data['password']);
+
         $member = User::create($data + [
-            'password' => Hash::make(Str::random(48)),
-            'is_admin' => true,
+            'password'             => Hash::make($temporary ?? Str::random(48)),
+            'must_change_password' => $temporary !== null,
+            'is_admin'             => true,
         ]);
+
+        if ($temporary !== null) {
+            return response()->json(['data' => $this->present($member, false), 'invitation_sent' => null], 201);
+        }
 
         $sent = $this->sendInvitation($member, $request->user());
 
@@ -99,6 +111,34 @@ class AdminMemberController extends Controller
         $member->delete();
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * New temporary password for a member (lost password, email not reaching
+     * them): their sessions are closed and they must replace it at login.
+     */
+    public function temporaryPassword(Request $request, User $member): JsonResponse
+    {
+        abort_unless($member->is_admin, 404);
+
+        if ($member->is($request->user())) {
+            throw ValidationException::withMessages([
+                'password' => ['Changez votre propre mot de passe depuis votre compte.'],
+            ]);
+        }
+
+        $data = $request->validate([
+            'password' => ['required', 'string', User::passwordRule()],
+        ], $this->messages());
+
+        $member->forceFill([
+            'password'             => Hash::make($data['password']),
+            'must_change_password' => true,
+        ])->save();
+        $member->tokens()->delete();
+        DB::table('member_invitation_tokens')->where('email', $member->email)->delete();
+
+        return response()->json(['data' => $this->present($member, false)]);
     }
 
     /** Sends a fresh invitation link (the previous one stops working). */
@@ -158,6 +198,7 @@ class AdminMemberController extends Controller
             'email'              => $u->email,
             'role'               => $u->role,
             'invitation_pending' => $invitationPending,
+            'must_change_password' => (bool) $u->must_change_password,
             'created_at'         => $u->created_at?->toIso8601String(),
         ];
     }
@@ -171,6 +212,10 @@ class AdminMemberController extends Controller
             'email.unique'   => 'Un compte existe déjà avec cette adresse e-mail.',
             'role.required'  => 'Choisissez un rôle.',
             'role.in'        => 'Rôle inconnu.',
+            'password.required' => 'Indiquez le mot de passe provisoire.',
+            'password.min'      => 'Le mot de passe provisoire doit contenir au moins 10 caractères.',
+            'password.letters'  => 'Le mot de passe provisoire doit contenir au moins une lettre.',
+            'password.numbers'  => 'Le mot de passe provisoire doit contenir au moins un chiffre.',
         ];
     }
 }

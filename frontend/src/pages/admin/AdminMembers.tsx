@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { EnvelopeSimple, PencilSimple, Plus, Trash, X as XIcon } from '@phosphor-icons/react'
+import { ArrowsClockwise, Copy, EnvelopeSimple, Key, PencilSimple, Plus, Trash, X as XIcon } from '@phosphor-icons/react'
 import { api, ApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { ROLE_LABELS, type AdminRole } from '../../auth/permissions'
@@ -10,8 +10,10 @@ import { useToast } from '../../components/ToastProvider'
 
 /**
  * Back-office members (superadmin only, backend AdminMemberController).
- * A new member receives an email to choose their own password; nobody
- * types or shares a password here.
+ * A new member gets either a temporary password, set here and handed over
+ * by the superadmin (they must replace it at the first login), or an email
+ * with a link to choose their own. A superadmin can also give a member a new
+ * temporary password (lost password).
  */
 
 interface Member {
@@ -20,8 +22,26 @@ interface Member {
   email: string
   role: AdminRole
   invitation_pending: boolean
+  must_change_password: boolean
   created_at: string | null
 }
+
+/** Readable temporary password: 12 characters, letters and digits (never 0/O, 1/l/I). */
+function generatePassword(): string {
+  const letters = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ'
+  const digits = '23456789'
+  const all = letters + digits
+  const pick = (set: string) => set[crypto.getRandomValues(new Uint32Array(1))[0] % set.length]
+  const chars = [pick(letters), pick(digits), ...Array.from({ length: 10 }, () => pick(all))]
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1)
+    ;[chars[i], chars[j]] = [chars[j], chars[i]]
+  }
+  return chars.join('')
+}
+
+/** Same rule as the server (User::passwordRule). */
+const passwordOk = (v: string) => v.length >= 10 && /\p{L}/u.test(v) && /\d/.test(v)
 
 interface MembersResponse { data: Member[] }
 
@@ -41,9 +61,10 @@ const LABEL = 'block text-[0.65rem] font-mono uppercase tracking-[0.16em] text-z
 const ICON_BUTTON =
   'grid place-items-center w-8 h-8 rounded-md text-zinc-500 hover:bg-stone-200/60 hover:text-zinc-900 dark:text-stone-400 dark:hover:bg-stone-50/10 dark:hover:text-stone-50 disabled:opacity-30 disabled:cursor-not-allowed transition'
 
-type FormState = { name: string; email: string; role: AdminRole }
-type FieldErrors = Partial<Record<keyof FormState, string>>
-const EMPTY: FormState = { name: '', email: '', role: 'admin' }
+type Access = 'password' | 'invitation'
+type FormState = { name: string; email: string; role: AdminRole; access: Access; password: string }
+type FieldErrors = Partial<Record<'name' | 'email' | 'role' | 'password', string>>
+const EMPTY: FormState = { name: '', email: '', role: 'admin', access: 'password', password: '' }
 
 function errorsFrom(err: unknown): { fields: FieldErrors; message: string } {
   const data = err instanceof ApiError
@@ -53,6 +74,7 @@ function errorsFrom(err: unknown): { fields: FieldErrors; message: string } {
     name: data?.errors?.name?.[0],
     email: data?.errors?.email?.[0],
     role: data?.errors?.role?.[0],
+    password: data?.errors?.password?.[0],
   }
   const first = data?.errors ? Object.values(data.errors)[0]?.[0] : undefined
   return { fields, message: first || data?.message || (err instanceof Error ? err.message : 'Enregistrement impossible.') }
@@ -70,6 +92,9 @@ export default function AdminMembers() {
   const [form, setForm] = useState<FormState>(EMPTY)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [saving, setSaving] = useState(false)
+  /** Member receiving a new temporary password (inline panel), and its value. */
+  const [tempFor, setTempFor] = useState<Member | null>(null)
+  const [tempPassword, setTempPassword] = useState('')
 
   const reload = () =>
     api.get<MembersResponse>('/admin/members', { auth: true })
@@ -80,8 +105,18 @@ export default function AdminMembers() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { reload() }, [])
 
-  const openNew = () => { setEditing('new'); setForm(EMPTY); setErrors({}) }
-  const openEdit = (m: Member) => { setEditing(m.id); setForm({ name: m.name, email: m.email, role: m.role }); setErrors({}) }
+  const openNew = () => { setTempFor(null); setEditing('new'); setForm({ ...EMPTY, password: generatePassword() }); setErrors({}) }
+  const openEdit = (m: Member) => { setTempFor(null); setEditing(m.id); setForm({ ...EMPTY, name: m.name, email: m.email, role: m.role }); setErrors({}) }
+  const openTemp = (m: Member) => { setEditing(null); setTempFor(m); setTempPassword(generatePassword()) }
+
+  const copy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      toast.success('Mot de passe copié.')
+    } catch {
+      toast.error('Copie impossible : sélectionnez le mot de passe et copiez-le.')
+    }
+  }
   const closeForm = () => { setEditing(null); setErrors({}) }
 
   const isMe = (m: Member) => m.id === user?.id
@@ -92,12 +127,18 @@ export default function AdminMembers() {
     setErrors({})
     try {
       if (editing === 'new') {
-        const res = await api.post<{ invitation_sent: boolean }>('/admin/members', form, { auth: true })
-        if (res.invitation_sent) toast.success(`Membre ajouté. Invitation envoyée à ${form.email}.`)
+        const { access, password, ...member } = form
+        const res = await api.post<{ invitation_sent: boolean | null }>(
+          '/admin/members',
+          access === 'password' ? { ...member, password } : member,
+          { auth: true },
+        )
+        if (access === 'password') toast.success(`Membre ajouté. Transmettez son mot de passe provisoire à ${form.name} : il devra le changer à sa première connexion.`)
+        else if (res.invitation_sent) toast.success(`Membre ajouté. Invitation envoyée à ${form.email}.`)
         else toast.error('Membre ajouté, mais l’e-mail d’invitation n’a pas pu partir. Renvoyez-le depuis la liste.')
       } else if (typeof editing === 'number') {
         const current = members.find((m) => m.id === editing)
-        const payload = current && isMe(current) ? { name: form.name, email: form.email } : form
+        const payload = current && isMe(current) ? { name: form.name, email: form.email } : { name: form.name, email: form.email, role: form.role }
         await api.patch(`/admin/members/${editing}`, payload, { auth: true })
         toast.success('Membre modifié.')
       }
@@ -134,6 +175,22 @@ export default function AdminMembers() {
     try {
       await api.post(`/admin/members/${m.id}/invitation`, {}, { auth: true })
       toast.success(`Nouvelle invitation envoyée à ${m.email}.`)
+    } catch (err: unknown) {
+      toast.error(errorsFrom(err).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const saveTemp = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!tempFor) return
+    setBusy(tempFor.id)
+    try {
+      await api.post(`/admin/members/${tempFor.id}/temporary-password`, { password: tempPassword }, { auth: true })
+      toast.success(`Nouveau mot de passe provisoire pour ${tempFor.name}. Il devra le changer à sa prochaine connexion.`)
+      setTempFor(null)
+      await reload()
     } catch (err: unknown) {
       toast.error(errorsFrom(err).message)
     } finally {
@@ -221,15 +278,106 @@ export default function AdminMembers() {
           </div>
 
           {editing === 'new' && (
-            <p className="text-xs text-zinc-500 dark:text-stone-400">
-              Le membre reçoit un e-mail pour choisir son mot de passe (lien valable 72 heures).
-            </p>
+            <fieldset className="space-y-3">
+              <legend className={LABEL}>Accès</legend>
+              <div className="grid sm:grid-cols-2 gap-2">
+                {([
+                  ['password', 'Mot de passe provisoire', 'Vous le transmettez au membre ; il devra le changer à sa première connexion.'],
+                  ['invitation', 'Invitation par e-mail', 'Le membre reçoit un lien pour choisir son mot de passe (valable 72 heures).'],
+                ] as const).map(([value, title, hint]) => (
+                  <label
+                    key={value}
+                    className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${form.access === value ? 'border-zinc-900 bg-stone-50 dark:border-turf-300 dark:bg-stone-50/5' : 'border-stone-200 hover:border-stone-300 dark:border-stone-50/10 dark:hover:border-stone-50/20'}`}
+                  >
+                    <input
+                      type="radio"
+                      name="access"
+                      value={value}
+                      checked={form.access === value}
+                      onChange={() => setForm((f) => ({ ...f, access: value }))}
+                      className="mt-0.5 accent-zinc-900 dark:accent-turf-300"
+                    />
+                    <span>
+                      <span className="block text-sm font-medium text-zinc-950 dark:text-stone-50">{title}</span>
+                      <span className="mt-0.5 block text-xs text-zinc-500 dark:text-stone-400">{hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {form.access === 'password' && (
+                <label className="block max-w-md">
+                  <span className={LABEL}>Mot de passe provisoire *</span>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={form.password}
+                      onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                      className={`${INPUT} font-mono`}
+                      autoComplete="off"
+                      spellCheck={false}
+                      required
+                    />
+                    <button type="button" onClick={() => setForm((f) => ({ ...f, password: generatePassword() }))} className={ICON_BUTTON} aria-label="Générer un autre mot de passe" title="Générer un autre mot de passe">
+                      <ArrowsClockwise size={15} />
+                    </button>
+                    <button type="button" onClick={() => copy(form.password)} className={ICON_BUTTON} aria-label="Copier le mot de passe" title="Copier le mot de passe">
+                      <Copy size={15} />
+                    </button>
+                  </div>
+                  <span className={`mt-1 block text-[0.7rem] ${passwordOk(form.password) ? 'text-zinc-500 dark:text-stone-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    10 caractères minimum, avec au moins une lettre et un chiffre.
+                  </span>
+                  {errors.password && <span className="mt-1 block text-[0.7rem] text-rose-600 dark:text-rose-400">{errors.password}</span>}
+                </label>
+              )}
+            </fieldset>
           )}
 
           <div className="flex items-center justify-end gap-2">
             <button type="button" onClick={closeForm} className="btn btn-ghost text-sm">Annuler</button>
-            <button type="submit" disabled={saving} className="btn btn-primary text-sm">
-              {saving ? 'Enregistrement…' : editing === 'new' ? 'Ajouter et inviter' : 'Enregistrer'}
+            <button
+              type="submit"
+              disabled={saving || (editing === 'new' && form.access === 'password' && !passwordOk(form.password))}
+              className="btn btn-primary text-sm"
+            >
+              {saving ? 'Enregistrement…' : editing === 'new' ? (form.access === 'password' ? 'Ajouter le membre' : 'Ajouter et inviter') : 'Enregistrer'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {tempFor && (
+        <form onSubmit={saveTemp} className="mb-8 rounded-2xl border border-stone-200/80 dark:border-stone-50/10 bg-white dark:bg-zinc-900/40 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display font-semibold text-lg text-zinc-950 dark:text-stone-50">
+              Nouveau mot de passe provisoire pour « {tempFor.name} »
+            </h2>
+            <button type="button" onClick={() => setTempFor(null)} aria-label="Annuler" className="grid place-items-center w-8 h-8 rounded-full text-zinc-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-50/10 transition">
+              <XIcon size={16} weight="bold" />
+            </button>
+          </div>
+          <p className="text-xs text-zinc-500 dark:text-stone-400">
+            Ses sessions ouvertes seront fermées. Transmettez-lui ce mot de passe : il devra le remplacer à sa prochaine connexion.
+          </p>
+          <label className="block max-w-md">
+            <span className={LABEL}>Mot de passe provisoire *</span>
+            <div className="flex gap-2">
+              <input type="text" value={tempPassword} onChange={(e) => setTempPassword(e.target.value)} className={`${INPUT} font-mono`} autoComplete="off" spellCheck={false} required autoFocus />
+              <button type="button" onClick={() => setTempPassword(generatePassword())} className={ICON_BUTTON} aria-label="Générer un autre mot de passe" title="Générer un autre mot de passe">
+                <ArrowsClockwise size={15} />
+              </button>
+              <button type="button" onClick={() => copy(tempPassword)} className={ICON_BUTTON} aria-label="Copier le mot de passe" title="Copier le mot de passe">
+                <Copy size={15} />
+              </button>
+            </div>
+            <span className={`mt-1 block text-[0.7rem] ${passwordOk(tempPassword) ? 'text-zinc-500 dark:text-stone-400' : 'text-rose-600 dark:text-rose-400'}`}>
+              10 caractères minimum, avec au moins une lettre et un chiffre.
+            </span>
+          </label>
+          <div className="flex items-center justify-end gap-2">
+            <button type="button" onClick={() => setTempFor(null)} className="btn btn-ghost text-sm">Annuler</button>
+            <button type="submit" disabled={busy != null || !passwordOk(tempPassword)} className="btn btn-primary text-sm">
+              {busy === tempFor.id ? 'Enregistrement…' : 'Enregistrer le mot de passe'}
             </button>
           </div>
         </form>
@@ -271,7 +419,11 @@ export default function AdminMembers() {
                   </select>
                 </td>
                 <td className="px-4 py-3">
-                  {m.invitation_pending ? (
+                  {m.must_change_password ? (
+                    <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-[0.7rem] text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200" title="Il devra choisir son mot de passe à sa prochaine connexion.">
+                      Mot de passe provisoire
+                    </span>
+                  ) : m.invitation_pending ? (
                     <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-[0.7rem] text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200">
                       Invitation envoyée
                     </span>
@@ -286,6 +438,11 @@ export default function AdminMembers() {
                     {m.invitation_pending && (
                       <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’invitation à ${m.name}`} title="Renvoyer l’invitation">
                         <EnvelopeSimple size={15} />
+                      </button>
+                    )}
+                    {!isMe(m) && (
+                      <button type="button" onClick={() => openTemp(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Nouveau mot de passe provisoire pour ${m.name}`} title="Nouveau mot de passe provisoire">
+                        <Key size={15} />
                       </button>
                     )}
                     <button type="button" onClick={() => openEdit(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Modifier ${m.name}`} title="Modifier">

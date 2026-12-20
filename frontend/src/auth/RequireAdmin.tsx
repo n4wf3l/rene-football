@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useAuth } from './AuthContext'
 import { useTranslation } from 'react-i18next'
 import RFLoader from '../components/RFLoader'
+import AdminChangePassword from '../pages/admin/AdminChangePassword'
 
 /**
  * Full-screen splash shown while we verify the admin session: a soft
@@ -58,6 +59,9 @@ function RequireAdmin({ children }: RequireAdminProps): ReactElement {
   if (status !== 'authenticated' || !user?.is_admin) {
     return <Navigate to="/admin/login" replace state={{ from: location }} />
   }
+
+  // Temporary password from the superadmin: choose one before anything else.
+  if (user.must_change_password) return <AdminChangePassword />
 
   return <>{children}</>
 }
