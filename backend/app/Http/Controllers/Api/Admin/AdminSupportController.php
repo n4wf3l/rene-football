@@ -144,6 +144,7 @@ class AdminSupportController extends Controller
             'status'            => $a->status,
             'admin_note'        => $a->admin_note,
             'consent_at'        => $a->consent_at?->toIso8601String(),
+            'terms_accepted_at' => $a->terms_accepted_at?->toIso8601String(),
             'created_at'        => $a->created_at?->toIso8601String(),
         ];
     }

@@ -54,6 +54,7 @@ class SupportController extends Controller
             'phone'             => ['required', 'string', 'min:6', 'max:40'],
             'locale'            => ['nullable', 'string', 'max:5'],
             'consent'           => ['required', 'accepted'],
+            'terms'             => ['required', 'accepted'],
             'guardian_consent'  => ['accepted_if:submitter_type,guardian'],
         ]);
 
@@ -88,6 +89,7 @@ class SupportController extends Controller
             'status'              => 'new',
             'consent_at'          => now(),
             'guardian_consent_at' => $isGuardian ? now() : null,
+            'terms_accepted_at'   => now(),
             'ip'                  => $request->ip(),
             'user_agent'          => substr((string) $request->userAgent(), 0, 255),
         ]);
@@ -116,6 +118,7 @@ class SupportController extends Controller
                 'Demande faite par : '.$a->contact_name.($a->submitter_type === 'guardian' ? ' (parent / tuteur)' : ' (le joueur)'),
                 "Email : {$a->email}",
                 'Téléphone : '.($a->phone ?: '-'),
+                'Conditions générales d\'accompagnement acceptées le '.$a->terms_accepted_at?->format('d/m/Y à H:i'),
             ];
             if ($a->message) {
                 $lines[] = '';

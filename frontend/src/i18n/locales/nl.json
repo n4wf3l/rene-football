@@ -874,14 +874,40 @@
     }
   },
   "support": {
+    "engagement": {
+      "eyebrow": "Renefootball – Talentversneller",
+      "title": "Onze inzet voor jonge talenten",
+      "p1": "Bij Renefootball geloven we dat elke jonge speler een potentieel heeft dat begeleid, ontwikkeld en in de kijker gezet verdient te worden.",
+      "p2": "Onze missie is jonge talenten en hun families gestructureerde sportieve begeleiding, persoonlijke opvolging en een betere voorbereiding op kansen in het voetbal te bieden.",
+      "p3": "We werken samen met een netwerk van partners en professionals om begeleiding te bieden die past bij de ambities en behoeften van elke speler.",
+      "p4": "Met onze formules kiezen ouders het niveau van opvolging dat past bij hun verwachtingen en hun budget.",
+      "p5": "Investeren in begeleiding is investeren in de ontwikkeling van de jonge speler.",
+      "signature": "Renefootball – Talentversneller."
+    },
+    "terms": {
+      "eyebrow": "Goed om te weten",
+      "title": "Algemene voorwaarden van de begeleiding",
+      "plansNote": "Eerste looptijd van 3 maanden, verlengbaar. Reis- en verblijfkosten en sommige externe diensten kunnen extra worden aangerekend, na akkoord van de ouders.",
+      "items": {
+        "1": "De begeleiding wordt afgesloten voor een eerste periode van 3 maanden, verlengbaar.",
+        "2": "De betaling dekt de afgesproken begeleidings- en opvolgingsdiensten.",
+        "3": "Reis- en verblijfkosten en sommige externe diensten kunnen apart worden aangerekend, na akkoord van de ouders.",
+        "4": "Renefootball zet zich in voor de ontwikkeling en de zichtbaarheid van de jonge speler.",
+        "5": "De begeleiding is geen garantie op een plaats bij een profclub, een testmoment, een contract of een sportieve vergoeding.",
+        "6": "Elke vorm van spelersvertegenwoordiging moet de geldende regels respecteren en door bevoegde personen gebeuren."
+      },
+      "checkbox": "Ik heb de",
+      "checkboxLink": "algemene voorwaarden van de begeleiding gelezen en aanvaard ze",
+      "error": "Gelieve de algemene voorwaarden van de begeleiding te aanvaarden."
+    },
     "seo": {
       "title": "Begeleiding van jonge spelers",
       "description": "Drie begeleidingsformules voor jonge spelers en hun families: sportieve opvolging, loopbaanadvies en contacten met clubs."
     },
     "hero": {
-      "eyebrow": "Begeleiding",
-      "title": "Een echt kader om te groeien, voordat je prof wordt.",
-      "paragraph": "Voor jonge spelers en hun families die serieus begeleid willen worden: evaluaties, loopbaanadvies en contacten met clubs. Drie formules, afhankelijk van de gewenste begeleiding.",
+      "eyebrow": "Begeleiding van jonge talenten",
+      "title": "Renefootball, talentversneller.",
+      "paragraph": "Gestructureerde sportieve begeleiding, persoonlijke opvolging en een betere voorbereiding op kansen in het voetbal, voor jonge talenten en hun families.",
       "cta": "Bekijk de formules"
     },
     "plans": {

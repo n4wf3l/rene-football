@@ -874,14 +874,40 @@
     }
   },
   "support": {
+    "engagement": {
+      "eyebrow": "Renefootball – Talentförderer",
+      "title": "Unser Engagement für junge Talente",
+      "p1": "Bei Renefootball sind wir überzeugt, dass jeder junge Spieler ein Potenzial hat, das begleitet, entwickelt und sichtbar gemacht werden sollte.",
+      "p2": "Unsere Aufgabe ist es, jungen Talenten und ihren Familien eine strukturierte sportliche Begleitung, eine individuelle Betreuung und eine bessere Vorbereitung auf die Chancen im Fußball zu bieten.",
+      "p3": "Wir arbeiten mit einem Netzwerk aus Partnern und Fachleuten zusammen, um eine Betreuung anzubieten, die zu den Zielen und Bedürfnissen jedes Spielers passt.",
+      "p4": "Mit unseren Paketen wählen die Eltern den Umfang der Betreuung, der zu ihren Erwartungen und ihrem Budget passt.",
+      "p5": "Wer in die Begleitung investiert, investiert in die Entwicklung des jungen Spielers.",
+      "signature": "Renefootball – Talentförderer."
+    },
+    "terms": {
+      "eyebrow": "Gut zu wissen",
+      "title": "Allgemeine Bedingungen der Begleitung",
+      "plansNote": "Erste Laufzeit von 3 Monaten, verlängerbar. Reise- und Unterkunftskosten sowie einige externe Leistungen können nach Zustimmung der Eltern zusätzlich berechnet werden.",
+      "items": {
+        "1": "Die Begleitung wird für eine erste Laufzeit von 3 Monaten vereinbart und ist verlängerbar.",
+        "2": "Die Zahlung umfasst die vereinbarten Leistungen der Begleitung und Betreuung.",
+        "3": "Reise- und Unterkunftskosten sowie einige externe Leistungen können nach Zustimmung der Eltern gesondert berechnet werden.",
+        "4": "Renefootball verpflichtet sich, für die Entwicklung und Sichtbarkeit des jungen Spielers zu arbeiten.",
+        "5": "Die Begleitung ist keine Garantie für die Aufnahme in einen Profiverein, ein Probetraining, einen Vertrag oder eine sportliche Vergütung.",
+        "6": "Jede Spielervermittlung muss die geltenden Vorschriften einhalten und von befugten Personen durchgeführt werden."
+      },
+      "checkbox": "Ich habe die",
+      "checkboxLink": "allgemeinen Bedingungen der Begleitung gelesen und akzeptiere sie",
+      "error": "Bitte akzeptieren Sie die allgemeinen Bedingungen der Begleitung."
+    },
     "seo": {
       "title": "Begleitung junger Spieler",
       "description": "Drei Begleitungspakete für junge Spieler und ihre Familien: sportliche Betreuung, Karriereberatung und Kontakte zu Vereinen."
     },
     "hero": {
-      "eyebrow": "Begleitung",
-      "title": "Ein echter Rahmen, um sich zu entwickeln, bevor man Profi wird.",
-      "paragraph": "Für junge Spieler und ihre Familien, die eine ernsthafte Betreuung suchen: Entwicklungsberichte, Karriereberatung und Kontakte zu Vereinen. Drei Pakete, je nach gewünschtem Umfang.",
+      "eyebrow": "Begleitung junger Talente",
+      "title": "Renefootball, Talentförderer.",
+      "paragraph": "Strukturierte sportliche Begleitung, individuelle Betreuung und eine bessere Vorbereitung auf die Chancen im Fußball – für junge Talente und ihre Familien.",
       "cta": "Pakete ansehen"
     },
     "plans": {

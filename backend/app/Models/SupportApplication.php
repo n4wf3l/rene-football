@@ -34,6 +34,7 @@ class SupportApplication extends Model
         'admin_note',
         'consent_at',
         'guardian_consent_at',
+        'terms_accepted_at',
         'ip',
         'user_agent',
     ];
@@ -46,6 +47,7 @@ class SupportApplication extends Model
             'date_of_birth'       => 'date:Y-m-d',
             'consent_at'          => 'datetime',
             'guardian_consent_at' => 'datetime',
+            'terms_accepted_at'   => 'datetime',
         ];
     }
 

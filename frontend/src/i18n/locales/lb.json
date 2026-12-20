@@ -874,14 +874,40 @@
     }
   },
   "support": {
+    "engagement": {
+      "eyebrow": "Renefootball – Talentförderer",
+      "title": "Eisen Engagement fir jonk Talenter",
+      "p1": "Bei Renefootball si mir iwwerzeegt, datt all jonke Spiller e Potenzial huet, dat et verdéngt, begleet, entwéckelt a gewisen ze ginn.",
+      "p2": "Eis Missioun ass et, jonken Talenter an hire Famillen eng strukturéiert sportlech Begleedung, en individuellen Suivi an eng besser Virbereedung op d’Chancen am Fussball ze bidden.",
+      "p3": "Mir schaffe mat engem Netzwierk vu Partner a Professionnellen, fir eng Betreiung ze bidden, déi zu den Ambitiounen an de Besoine vun all Spiller passt.",
+      "p4": "Mat eise Formule wielen d’Elteren den Niveau vum Suivi, deen zu hiren Erwaardungen an hirem Budget passt.",
+      "p5": "Wien an d’Begleedung investéiert, investéiert an d’Entwécklung vum jonke Spiller.",
+      "signature": "Renefootball – Talentförderer."
+    },
+    "terms": {
+      "eyebrow": "Gutt ze wëssen",
+      "title": "Allgemeng Konditioune vun der Begleedung",
+      "plansNote": "Éischt Dauer vun 3 Méint, verlängerbar. Rees- an Iwwernuechtungskäschten an e puer extern Servicer kënnen, nom Accord vun den Elteren, zousätzlech verrechent ginn.",
+      "items": {
+        "1": "D’Begleedung gëtt fir eng éischt Dauer vun 3 Méint ofgeschloss a kann verlängert ginn.",
+        "2": "D’Bezuelung entsprécht de vereinbarte Servicer vun der Begleedung an dem Suivi.",
+        "3": "Rees- an Iwwernuechtungskäschten an e puer extern Servicer kënnen, nom Accord vun den Elteren, separat verrechent ginn.",
+        "4": "Renefootball engagéiert sech, fir d’Entwécklung an d’Valorisatioun vum jonke Spiller ze schaffen.",
+        "5": "D’Begleedung ass keng Garantie fir an e Profiveräin opgeholl ze ginn, en Test, e Kontrakt oder eng sportlech Remuneratioun ze kréien.",
+        "6": "All Spillervertriedung muss déi gëlteg Reglementer respektéieren a vu befugte Persoune gemaach ginn."
+      },
+      "checkbox": "Ech hunn d’",
+      "checkboxLink": "allgemeng Konditioune vun der Begleedung gelies an akzeptéieren se",
+      "error": "Merci, d’allgemeng Konditioune vun der Begleedung ze akzeptéieren."
+    },
     "seo": {
       "title": "Begleedung vu jonke Spiller",
       "description": "Dräi Begleedungsformelen fir jonk Spiller an hir Familljen: sportlech Betreiung, Karriärberodung a Kontakter mat Veräiner."
     },
     "hero": {
-      "eyebrow": "Begleedung",
-      "title": "E richtege Kader fir sech ze entwéckelen, ier een Profi gëtt.",
-      "paragraph": "Fir jonk Spiller an hir Familljen, déi sérieux betreit wëlle ginn: Bilanen, Karriärberodung a Kontakter mat Veräiner. Dräi Formelen, jee no der gewënschter Begleedung.",
+      "eyebrow": "Begleedung vu jonken Talenter",
+      "title": "Renefootball, Talentförderer.",
+      "paragraph": "Eng strukturéiert sportlech Begleedung, en individuellen Suivi an eng besser Virbereedung op d’Chancen am Fussball, fir jonk Talenter an hir Famillen.",
       "cta": "Formele kucken"
     },
     "plans": {
