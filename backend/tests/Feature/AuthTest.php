@@ -4,11 +4,45 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_the_telegram_channel_hears_about_every_back_office_login(): void
+    {
+        config(['services.telegram.bot_token' => 'test-token', 'services.telegram.chat_id' => '-1001234']);
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => []])]);
+        $texts = fn () => collect(Http::recorded())->map(fn ($pair) => $pair[0]['text'])->values();
+        $chrome = ['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'];
+
+        User::factory()->admin()->create([
+            'name' => 'René <Jacob>', 'email' => 'rene@rene-football.test', 'password' => bcrypt('secret1234'), 'role' => 'superadmin',
+        ]);
+
+        $this->postJson('/api/admin/login', ['email' => 'rene@rene-football.test', 'password' => 'secret1234'], $chrome)->assertOk();
+        $this->assertCount(1, $texts());
+        $this->assertStringContainsString('Connexion au back-office', $texts()[0]);
+        $this->assertStringContainsString('René &lt;Jacob&gt;', $texts()[0]);
+        $this->assertStringContainsString('Superadmin', $texts()[0]);
+        $this->assertStringContainsString('Chrome · Windows', $texts()[0]);
+        $this->assertStringContainsString('IP : 127.0.0.1', $texts()[0]);
+        $this->assertStringNotContainsString('secret1234', $texts()[0]);
+
+        // Wrong password: one warning, then quiet for 15 minutes from that IP.
+        $this->postJson('/api/admin/login', ['email' => 'rene@rene-football.test', 'password' => 'wrong-guess-1'])->assertStatus(422);
+        $this->postJson('/api/admin/login', ['email' => 'rene@rene-football.test', 'password' => 'wrong-guess-2'])->assertStatus(422);
+        $this->assertCount(2, $texts());
+        $this->assertStringContainsString('Connexion refusée', $texts()[1]);
+        $this->assertStringContainsString('Mot de passe incorrect', $texts()[1]);
+        $this->assertStringNotContainsString('wrong-guess', $texts()[1]);
+
+        // Unknown email: nothing posted.
+        $this->postJson('/api/admin/login', ['email' => 'nobody@example.com', 'password' => 'x'])->assertStatus(422);
+        $this->assertCount(2, $texts());
+    }
 
     public function test_admin_login_succeeds_with_valid_credentials(): void
     {
