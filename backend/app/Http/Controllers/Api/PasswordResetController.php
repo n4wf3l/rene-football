@@ -97,8 +97,10 @@ class PasswordResetController extends Controller
 
         $status = Password::broker($invitation ? 'invitations' : null)->reset($data, function (User $user, string $password) {
             $user->forceFill([
-                'password'       => Hash::make($password),
-                'remember_token' => Str::random(60),
+                'password'             => Hash::make($password),
+                'remember_token'       => Str::random(60),
+                // Chosen by the person themself: nothing left to change.
+                'must_change_password' => false,
             ])->save();
             $user->tokens()->delete();
             event(new PasswordReset($user));

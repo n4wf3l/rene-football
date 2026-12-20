@@ -46,6 +46,44 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * The signed-in member replaces their password: required after a login
+     * with a temporary one, allowed any time. Other sessions are closed.
+     */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password'         => ['required', 'confirmed', User::passwordRule(), 'different:current_password'],
+        ], [
+            'current_password.required' => 'Indiquez votre mot de passe actuel.',
+            'password.required'         => 'Choisissez un nouveau mot de passe.',
+            'password.confirmed'        => 'Les deux mots de passe ne correspondent pas.',
+            'password.min'              => 'Le mot de passe doit contenir au moins 10 caractères.',
+            'password.letters'          => 'Le mot de passe doit contenir au moins une lettre.',
+            'password.numbers'          => 'Le mot de passe doit contenir au moins un chiffre.',
+            'password.different'        => 'Choisissez un mot de passe différent du mot de passe provisoire.',
+        ]);
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['Mot de passe actuel incorrect.'],
+            ]);
+        }
+
+        $user->forceFill([
+            'password'             => Hash::make($data['password']),
+            'must_change_password' => false,
+        ])->save();
+
+        // Keep this session, close the others.
+        $current = $user->currentAccessToken();
+        $user->tokens()->when($current, fn ($q) => $q->where('id', '!=', $current->id))->delete();
+
+        return response()->json(['user' => $this->payload($user->fresh())]);
+    }
+
     public function me(Request $request): JsonResponse
     {
         return response()->json($this->payload($request->user()));
@@ -58,6 +96,7 @@ class AuthController extends Controller
             'name'                => $user->name,
             'email'               => $user->email,
             'is_admin'            => (bool) $user->is_admin,
+            'must_change_password' => (bool) $user->must_change_password,
             'role'                => $user->role,
             'permissions'         => $user->permissions(),
             'is_head_of_scouting' => (bool) $user->is_head_of_scouting,
