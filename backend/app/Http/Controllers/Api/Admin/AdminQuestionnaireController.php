@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Questionnaire;
+use App\Services\QuestionnaireTelegram;
 use App\Support\Questionnaires\QuestionnaireTemplates;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class AdminQuestionnaireController extends Controller
         ]);
 
         [$q, $code] = Questionnaire::issue($validated['template'], trim($validated['recipient']), $request->user()?->id);
+        app(QuestionnaireTelegram::class)->created($q, $request->user());
 
         return response()->json(['data' => $this->present($q) + ['code' => $code]], 201);
     }
