@@ -66,6 +66,24 @@ class FounderRoleTest extends TestCase
         $this->assertSame('fondateur', $founder->fresh()->role);
     }
 
+    public function test_the_founder_address_becomes_the_founder_with_no_known_password(): void
+    {
+        Mail::fake();
+        config(['auth.founder_email_sha256' => hash('sha256', 'rene@ex.test')]);
+        $this->as('superadmin');
+
+        $this->postJson('/api/admin/members', ['name' => 'René', 'email' => 'Rene@Ex.test', 'role' => 'admin', 'password' => 'Provisoire2026'])
+            ->assertCreated()
+            ->assertJsonPath('founder', true)
+            ->assertJsonPath('email_sent', true)
+            ->assertJsonPath('data.role', 'fondateur');
+        $this->assertDatabaseHas('member_invitation_tokens', ['email' => 'Rene@Ex.test']);
+
+        // The superadmin typed a password, but it doesn't open his account.
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/admin/login', ['email' => 'Rene@Ex.test', 'password' => 'Provisoire2026'])->assertStatus(422);
+    }
+
     public function test_the_founder_can_name_another_founder(): void
     {
         $member = User::factory()->role('admin')->create();

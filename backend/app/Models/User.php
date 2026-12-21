@@ -67,6 +67,18 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * René's address, as SHA-256 of the lower-cased email (the repository is
+     * public): an account created with it becomes the founder.
+     */
+    public const FOUNDER_EMAIL_SHA256 = 'ce1b37bc83f0289095412723776eeecbc5f19a7c28e5673009b64b6aa82d8c57';
+
+    public static function isFounderEmail(string $email): bool
+    {
+        $expected = (string) config('auth.founder_email_sha256', self::FOUNDER_EMAIL_SHA256);
+        return hash_equals($expected, hash('sha256', strtolower(trim($email))));
+    }
+
     public function isFounder(): bool
     {
         return $this->role === 'fondateur';

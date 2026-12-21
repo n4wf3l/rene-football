@@ -58,6 +58,14 @@ class AdminMemberController extends Controller
 
         $temporary = $data['password'];
         unset($data['password']);
+        // René's own address: his account is the founder's, whoever creates it.
+        // Nobody else may know its password (the messages are his alone), so
+        // the typed one is not used: he chooses his own with the email link.
+        $founder = User::isFounderEmail($data['email']);
+        if ($founder) {
+            $data['role'] = 'fondateur';
+            $temporary = \Illuminate\Support\Str::random(48);
+        }
 
         $member = User::create($data + [
             'password'             => Hash::make($temporary),
@@ -71,6 +79,7 @@ class AdminMemberController extends Controller
             'data'             => $this->present($member->fresh(), $sent['email']),
             'email_sent'       => $sent['email'],
             'telegram_invited' => $sent['telegram'],
+            'founder'          => $founder,
         ], 201);
     }
 
@@ -222,11 +231,19 @@ class AdminMemberController extends Controller
             "{$by->name} vous a ouvert un accès à l'espace agence Rene Football (rôle : {$role}).",
             '',
             "Identifiant : {$member->email}",
-            "Mot de passe : le mot de passe provisoire que {$by->name} vous a communiqué.",
-            '',
-            'Pour votre sécurité, choisissez dès maintenant votre propre mot de passe avec ce lien :',
-            $link,
-            "Ce lien est valable {$hours} heures et ne sert qu'une fois. Si vous vous connectez d'abord avec le mot de passe provisoire, il vous sera demandé de le remplacer.",
+            ...($member->isFounder() ? [
+                // Founder: no temporary password exists, the link is the only way in.
+                '',
+                'Choisissez votre mot de passe avec ce lien :',
+                $link,
+                "Ce lien est valable {$hours} heures et ne sert qu'une fois. Vous seul connaîtrez ce mot de passe.",
+            ] : [
+                "Mot de passe : le mot de passe provisoire que {$by->name} vous a communiqué.",
+                '',
+                'Pour votre sécurité, choisissez dès maintenant votre propre mot de passe avec ce lien :',
+                $link,
+                "Ce lien est valable {$hours} heures et ne sert qu'une fois. Si vous vous connectez d'abord avec le mot de passe provisoire, il vous sera demandé de le remplacer.",
+            ]),
             '',
             "Connexion : {$base}/admin/login",
         ];
