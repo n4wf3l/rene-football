@@ -120,6 +120,13 @@ class MaintenanceController extends Controller
             $report['admin'] = ['ok' => true, 'action' => 'skipped (no credentials provided)'];
         }
 
+        // How many accounts can read the contact messages (should be ≥ 1).
+        try {
+            $report['founders'] = User::where('role', 'fondateur')->count();
+        } catch (Throwable $e) {
+            $report['founders'] = ['ok' => false, 'error' => $e->getMessage()];
+        }
+
         // --- 4. Telegram webhook (who joined the agency channel) ---
         try {
             $report['telegram_webhook'] = app(\App\Services\TelegramNotifier::class)
