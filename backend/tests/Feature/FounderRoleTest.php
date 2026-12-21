@@ -61,7 +61,8 @@ class FounderRoleTest extends TestCase
         $this->patchJson("/api/admin/members/{$founder->id}", ['role' => 'admin'])->assertForbidden();
         $this->patchJson("/api/admin/members/{$founder->id}", ['name' => 'Autre'])->assertForbidden();
         $this->postJson("/api/admin/members/{$founder->id}/temporary-password", ['password' => 'Provisoire2026'])->assertForbidden();
-        $this->postJson("/api/admin/members/{$founder->id}/invitation")->assertForbidden();
+        // Sending his access again is fine: it only reaches his own mailbox.
+        $this->postJson("/api/admin/members/{$founder->id}/invitation")->assertOk();
         $this->deleteJson("/api/admin/members/{$founder->id}")->assertForbidden();
         $this->assertSame('fondateur', $founder->fresh()->role);
     }
@@ -82,6 +83,22 @@ class FounderRoleTest extends TestCase
         // The superadmin typed a password, but it doesn't open his account.
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/admin/login', ['email' => 'Rene@Ex.test', 'password' => 'Provisoire2026'])->assertStatus(422);
+    }
+
+    public function test_a_failed_access_email_says_why(): void
+    {
+        Mail::shouldReceive('raw')->andThrow(new \RuntimeException("Expected response code 250 but got code \"550\"\n refusé"));
+        $this->as('superadmin');
+
+        $this->postJson('/api/admin/members', ['name' => 'Nina', 'email' => 'nina@ex.test', 'role' => 'scout', 'password' => 'Provisoire2026'])
+            ->assertCreated()
+            ->assertJsonPath('email_sent', false)
+            ->assertJsonPath('email_error', 'Expected response code 250 but got code "550" refusé');
+
+        $nina = User::where('email', 'nina@ex.test')->first();
+        $this->postJson("/api/admin/members/{$nina->id}/invitation")
+            ->assertStatus(502)
+            ->assertJsonPath('message', 'L\'e-mail d\'accès n\'a pas pu être envoyé : Expected response code 250 but got code "550" refusé');
     }
 
     public function test_the_founder_can_name_another_founder(): void
