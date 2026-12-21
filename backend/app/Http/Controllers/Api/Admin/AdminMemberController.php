@@ -78,6 +78,7 @@ class AdminMemberController extends Controller
         return response()->json([
             'data'             => $this->present($member->fresh(), $sent['email']),
             'email_sent'       => $sent['email'],
+            'email_error'      => $sent['error'],
             'telegram_invited' => $sent['telegram'],
             'founder'          => $founder,
         ], 201);
@@ -170,11 +171,14 @@ class AdminMemberController extends Controller
     public function invite(Request $request, User $member): JsonResponse
     {
         abort_unless($member->is_admin, 404);
-        $this->guardFounderAccount($request->user(), $member);
+        // Allowed for a founder's account too: the email goes to their own
+        // address only, so whoever clicks never learns their password.
 
         $sent = $this->sendAccess($member, $request->user());
         if (! $sent['email']) {
-            return response()->json(['message' => 'L\'e-mail d\'accès n\'a pas pu être envoyé.'], 502);
+            return response()->json([
+                'message' => 'L\'e-mail d\'accès n\'a pas pu être envoyé'.($sent['error'] ? ' : '.$sent['error'] : '.'),
+            ], 502);
         }
 
         return response()->json([
@@ -208,7 +212,7 @@ class AdminMemberController extends Controller
      * invitation when the member isn't in the channel yet. The temporary
      * password itself is never written in the email: the superadmin hands it over.
      *
-     * @return array{email: bool, telegram: bool}
+     * @return array{email: bool, error: ?string, telegram: bool}
      */
     private function sendAccess(User $member, User $by): array
     {
@@ -262,12 +266,15 @@ class AdminMemberController extends Controller
                 $message->to($member->email, $member->name)->subject('Votre accès à l\'espace agence · Rene Football');
             });
             $email = true;
+            $error = null;
         } catch (Throwable $e) {
             Log::warning('Member access email failed', ['user_id' => $member->id, 'error' => $e->getMessage()]);
             $email = false;
+            // Shown to the superadmin so the cause can be fixed (SMTP answer…).
+            $error = mb_substr(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 0, 240);
         }
 
-        return ['email' => $email, 'telegram' => $telegramLink !== null || $inChannel];
+        return ['email' => $email, 'error' => $error, 'telegram' => $telegramLink !== null || $inChannel];
     }
 
     /** New personal Telegram link (the previous one is revoked), or null if already in the channel / unavailable. */

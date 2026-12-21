@@ -155,9 +155,9 @@ export default function AdminMembers() {
     setErrors({})
     try {
       if (editing === 'new') {
-        const res = await api.post<{ email_sent: boolean; telegram_invited: boolean; founder: boolean }>('/admin/members', form, { auth: true })
+        const res = await api.post<{ email_sent: boolean; email_error: string | null; telegram_invited: boolean; founder: boolean }>('/admin/members', form, { auth: true })
         if (res.founder && res.email_sent) toast.success(`Compte du fondateur créé. ${form.email} reçoit un e-mail pour choisir lui-même son mot de passe : le mot de passe provisoire n’est pas utilisé.`)
-        else if (!res.email_sent) toast.error('Membre ajouté, mais l’e-mail d’accès n’a pas pu partir. Renvoyez-le depuis la liste.')
+        else if (!res.email_sent) toast.error(`Membre ajouté, mais l’e-mail d’accès n’a pas pu partir${res.email_error ? ` (${res.email_error})` : ''}. Renvoyez-le depuis la liste avec l’enveloppe.`)
         else if (!res.telegram_invited) toast.info(`Membre ajouté et e-mail envoyé à ${form.email}, sans invitation Telegram (le bot n’a pas pu créer le lien). Transmettez-lui son mot de passe provisoire.`)
         else toast.success(`Membre ajouté. E-mail envoyé à ${form.email} avec son lien de mot de passe et son invitation Telegram. Transmettez-lui son mot de passe provisoire.`)
       } else if (typeof editing === 'number') {
@@ -446,7 +446,7 @@ export default function AdminMembers() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
-                    {!isMe(m) && !locked(m) && (m.must_change_password || m.invitation_pending || m.telegram.status !== 'joined') && (
+                    {!isMe(m) && (m.must_change_password || m.invitation_pending || m.telegram.status !== 'joined') && (
                       <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’e-mail d’accès à ${m.name}`} title="Renvoyer l’e-mail d’accès (lien de mot de passe et invitation Telegram)">
                         <EnvelopeSimple size={15} />
                       </button>
