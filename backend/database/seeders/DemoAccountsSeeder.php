@@ -39,6 +39,19 @@ class DemoAccountsSeeder extends Seeder
             );
         }
 
+        // Fondateur (seul à lire les messages de contact) — mot de passe : fondateur1234
+        User::updateOrCreate(
+            ['email' => 'fondateur@rene-football.test'],
+            [
+                'name' => 'René Fondateur',
+                'password' => Hash::make('fondateur1234'),
+                'is_admin' => true,
+                'role' => 'fondateur',
+                'is_head_of_scouting' => false,
+                'scouting_scope' => null,
+            ]
+        );
+
         // Owner / super-admin — mot de passe : admin1234
         User::updateOrCreate(
             ['email' => 'admin@rene-football.test'],

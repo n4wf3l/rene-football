@@ -13,8 +13,8 @@ export interface AdminUser {
    *  Null/undefined means "covers everything". */
   scouting_scope?: string[] | null
   /** Back-office role and what it opens (see auth/permissions). */
-  role?: 'superadmin' | 'admin' | 'scout' | 'analyst'
-  permissions?: { scouting: boolean; analysis: boolean; members: boolean }
+  role?: 'fondateur' | 'superadmin' | 'admin' | 'scout' | 'analyst'
+  permissions?: { scouting: boolean; analysis: boolean; members: boolean; messages: boolean }
   /** Signed in with a temporary password: must choose their own first. */
   must_change_password?: boolean
   [key: string]: unknown

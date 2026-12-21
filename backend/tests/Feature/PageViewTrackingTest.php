@@ -120,7 +120,8 @@ class PageViewTrackingTest extends TestCase
             'payload' => ['player_id' => $player->id], 'status' => 'new', 'consent_at' => now(),
         ]);
 
-        $admin = User::factory()->admin()->create();
+        // The founder: the only one who sees the contact-request counts.
+        $admin = User::factory()->role('fondateur')->create();
         $data = $this->actingAs($admin, 'sanctum')->getJson('/api/admin/analytics?days=7')->assertOk()->json();
 
         $this->assertSame(7, $data['range']['days']);
@@ -132,6 +133,8 @@ class PageViewTrackingTest extends TestCase
         $this->assertSame('Saeed Adams', $data['players'][0]['name']);
         $this->assertSame(2, $data['players'][0]['views']);
         $this->assertSame(1, $data['players'][0]['contacts']);
+        $superadmin = User::factory()->admin()->create();
+        $this->assertSame(0, $this->actingAs($superadmin, 'sanctum')->getJson('/api/admin/analytics?days=7')->json('players.0.contacts'));
         $this->assertSame('Une signature', $data['articles'][0]['title']);
 
         $sources = collect($data['referrers'])->pluck('visits', 'host');

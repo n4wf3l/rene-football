@@ -17,7 +17,8 @@ import { useToast } from '../../components/ToastProvider'
  * with a link to choose their own and a personal Telegram invitation. The
  * table shows whether each member chose their password and joined the
  * channel. A superadmin can also give a member a new temporary password
- * (lost password) or send the access email again.
+ * (lost password) or send the access email again. Founder accounts and the
+ * founder role are reserved to a founder (the server enforces it too).
  */
 
 interface Member {
@@ -62,11 +63,13 @@ const passwordOk = (v: string) => v.length >= 10 && /\p{L}/u.test(v) && /\d/.tes
 
 interface MembersResponse { data: Member[] }
 
-const ROLES: AdminRole[] = ['superadmin', 'admin', 'scout', 'analyst']
+const ROLES: AdminRole[] = ['fondateur', 'superadmin', 'admin', 'scout', 'analyst']
+const FOUNDER_ONLY = 'Seul le fondateur peut modifier ce compte.'
 
 /** What each role opens, as shown in the legend and the role picker. */
 const ROLE_SCOPE: Record<AdminRole, string> = {
-  superadmin: 'Tout, et la gestion des membres.',
+  fondateur: 'Tout, et le seul à lire les messages de contact (confidentiels).',
+  superadmin: 'Tout sauf les messages de contact, et la gestion des membres.',
   admin: 'Le site et l’agence, sans Scouting ni Data analyse.',
   scout: 'Le site, l’agence et le Scouting, sans Data analyse.',
   analyst: 'Le site, l’agence et la Data analyse, sans Scouting.',
@@ -140,6 +143,11 @@ export default function AdminMembers() {
   const closeForm = () => { setEditing(null); setErrors({}) }
 
   const isMe = (m: Member) => m.id === user?.id
+  const iAmFounder = user?.role === 'fondateur'
+  /** Roles this user may hand out: only a founder gives the founder role. */
+  const assignable = ROLES.filter((r) => r !== 'fondateur' || iAmFounder)
+  /** A founder's account is out of a superadmin's reach. */
+  const locked = (m: Member) => m.role === 'fondateur' && !iAmFounder
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -286,7 +294,7 @@ export default function AdminMembers() {
                 className={INPUT}
                 disabled={editingMe}
               >
-                {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                {assignable.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
               </select>
               <span className="mt-1 block text-[0.7rem] text-zinc-500 dark:text-stone-400">
                 {editingMe ? 'Vous ne pouvez pas changer votre propre rôle.' : ROLE_SCOPE[form.role]}
@@ -405,12 +413,12 @@ export default function AdminMembers() {
                   <select
                     value={m.role}
                     onChange={(e) => changeRole(m, e.target.value as AdminRole)}
-                    disabled={isMe(m) || busy != null}
+                    disabled={isMe(m) || locked(m) || busy != null}
                     aria-label={`Rôle de ${m.name}`}
-                    title={isMe(m) ? 'Vous ne pouvez pas changer votre propre rôle.' : ROLE_SCOPE[m.role]}
+                    title={isMe(m) ? 'Vous ne pouvez pas changer votre propre rôle.' : locked(m) ? FOUNDER_ONLY : ROLE_SCOPE[m.role]}
                     className={`${INPUT} w-auto py-1.5 disabled:opacity-60`}
                   >
-                    {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                    {(locked(m) ? ROLES : assignable).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                   </select>
                 </td>
                 <td className="px-4 py-3">
@@ -437,26 +445,26 @@ export default function AdminMembers() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
-                    {!isMe(m) && (m.must_change_password || m.invitation_pending || m.telegram.status !== 'joined') && (
+                    {!isMe(m) && !locked(m) && (m.must_change_password || m.invitation_pending || m.telegram.status !== 'joined') && (
                       <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’e-mail d’accès à ${m.name}`} title="Renvoyer l’e-mail d’accès (lien de mot de passe et invitation Telegram)">
                         <EnvelopeSimple size={15} />
                       </button>
                     )}
-                    {!isMe(m) && (
+                    {!isMe(m) && !locked(m) && (
                       <button type="button" onClick={() => openTemp(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Nouveau mot de passe provisoire pour ${m.name}`} title="Nouveau mot de passe provisoire">
                         <Key size={15} />
                       </button>
                     )}
-                    <button type="button" onClick={() => openEdit(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Modifier ${m.name}`} title="Modifier">
+                    <button type="button" onClick={() => openEdit(m)} disabled={locked(m) || busy != null} className={ICON_BUTTON} aria-label={`Modifier ${m.name}`} title={locked(m) ? FOUNDER_ONLY : 'Modifier'}>
                       <PencilSimple size={15} />
                     </button>
                     <button
                       type="button"
                       onClick={() => remove(m)}
-                      disabled={isMe(m) || busy != null}
+                      disabled={isMe(m) || locked(m) || busy != null}
                       className={`${ICON_BUTTON} hover:!text-rose-600 dark:hover:!text-rose-400`}
                       aria-label={`Supprimer ${m.name}`}
-                      title={isMe(m) ? 'Vous ne pouvez pas supprimer votre propre compte.' : 'Supprimer'}
+                      title={isMe(m) ? 'Vous ne pouvez pas supprimer votre propre compte.' : locked(m) ? FOUNDER_ONLY : 'Supprimer'}
                     >
                       <Trash size={15} />
                     </button>
@@ -468,7 +476,7 @@ export default function AdminMembers() {
         </table>
       </div>
 
-      <section className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {ROLES.map((r) => (
           <div key={r} className="rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-50/10 dark:bg-zinc-900">
             <div className="font-display font-semibold text-zinc-950 dark:text-stone-50">{ROLE_LABELS[r]}</div>

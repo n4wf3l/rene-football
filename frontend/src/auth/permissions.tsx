@@ -4,16 +4,18 @@ import { useAuth } from './AuthContext'
 
 /**
  * Back-office roles (backend: User::ROLES / User::permissions()).
- *   superadmin — everything + members;
+ *   fondateur  — everything, and the only one to read the contact messages;
+ *   superadmin — everything but the messages, + members;
  *   admin      — agency side, no Scouting, no Data analyse;
  *   scout      — agency side + Scouting;
  *   analyst    — agency side + Data analyse.
  * The server enforces it; the SPA only hides what the member can't open.
  */
-export type AdminRole = 'superadmin' | 'admin' | 'scout' | 'analyst'
-export type Permission = 'scouting' | 'analysis' | 'members'
+export type AdminRole = 'fondateur' | 'superadmin' | 'admin' | 'scout' | 'analyst'
+export type Permission = 'scouting' | 'analysis' | 'members' | 'messages'
 
 export const ROLE_LABELS: Record<AdminRole, string> = {
+  fondateur: 'Fondateur',
   superadmin: 'Superadmin',
   admin: 'Admin',
   scout: 'Scout',
@@ -27,6 +29,7 @@ export function usePermissions(): Record<Permission, boolean> {
     scouting: Boolean(p?.scouting),
     analysis: Boolean(p?.analysis),
     members: Boolean(p?.members),
+    messages: Boolean(p?.messages),
   }
 }
 

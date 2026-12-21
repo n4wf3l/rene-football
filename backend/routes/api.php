@@ -201,12 +201,14 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/support/plans',                         [AdminSupportController::class, 'plans']);
     Route::put('/support/plans',                         [AdminSupportController::class, 'updatePlans']);
 
-    // Public contact wizard inbox (audience-typed submissions).
-    Route::get('/contact-submissions',                       [AdminContactSubmissionController::class, 'index']);
-    Route::get('/contact-submissions/{submission}',          [AdminContactSubmissionController::class, 'show']);
-    Route::get('/contact-submissions/{submission}/cv-link',  [AdminContactSubmissionController::class, 'cvLink']);
-    Route::patch('/contact-submissions/{submission}/status', [AdminContactSubmissionController::class, 'updateStatus']);
-    Route::delete('/contact-submissions/{submission}',       [AdminContactSubmissionController::class, 'destroy']);
+    // Public contact wizard inbox: confidential, the founder only (not even superadmins).
+    Route::middleware('role:fondateur')->group(function () {
+        Route::get('/contact-submissions',                       [AdminContactSubmissionController::class, 'index']);
+        Route::get('/contact-submissions/{submission}',          [AdminContactSubmissionController::class, 'show']);
+        Route::get('/contact-submissions/{submission}/cv-link',  [AdminContactSubmissionController::class, 'cvLink']);
+        Route::patch('/contact-submissions/{submission}/status', [AdminContactSubmissionController::class, 'updateStatus']);
+        Route::delete('/contact-submissions/{submission}',       [AdminContactSubmissionController::class, 'destroy']);
+    });
 
     // Articles (news CMS) - multipart-friendly POST aliases for updates so the
     // browser can send cover/gallery files without _method spoofing dance.

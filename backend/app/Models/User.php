@@ -20,7 +20,14 @@ class User extends Authenticatable
         return \Illuminate\Validation\Rules\Password::min(10)->letters()->numbers();
     }
 
+    /**
+     * fondateur  — everything, and the only one to read the contact messages
+     *              (confidential) and to manage founder accounts;
+     * superadmin — everything but the messages, + members;
+     * admin / scout / analyst — see permissions().
+     */
     public const ROLES = [
+        'fondateur'  => 'Fondateur',
         'superadmin' => 'Superadmin',
         'admin'      => 'Admin',
         'scout'      => 'Scout',
@@ -60,21 +67,33 @@ class User extends Authenticatable
         ];
     }
 
+    public function isFounder(): bool
+    {
+        return $this->role === 'fondateur';
+    }
+
+    /** Superadmin rights (members…): the founder has them too. */
     public function isSuperadmin(): bool
     {
-        return $this->role === 'superadmin';
+        return in_array($this->role, ['fondateur', 'superadmin'], true);
     }
 
     /** Scouting cockpit (reports, missions, shortlists…). */
     public function canScout(): bool
     {
-        return in_array($this->role, ['superadmin', 'scout'], true);
+        return in_array($this->role, ['fondateur', 'superadmin', 'scout'], true);
     }
 
     /** Data analyse (metrics, percentiles, benchmarks). */
     public function canAnalyse(): bool
     {
-        return in_array($this->role, ['superadmin', 'analyst'], true);
+        return in_array($this->role, ['fondateur', 'superadmin', 'analyst'], true);
+    }
+
+    /** Contact messages: confidential, the founder only. */
+    public function canReadMessages(): bool
+    {
+        return $this->isFounder();
     }
 
     /** What the admin SPA may show this member. */
@@ -84,6 +103,7 @@ class User extends Authenticatable
             'scouting' => $this->canScout(),
             'analysis' => $this->canAnalyse(),
             'members'  => $this->isSuperadmin(),
+            'messages' => $this->canReadMessages(),
         ];
     }
 }

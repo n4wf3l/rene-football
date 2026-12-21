@@ -71,7 +71,7 @@ const NAV: Record<AdminSpace, AdminNavGroup[]> = {
       { to: '/admin/partenaires',   label: 'Partenaires',   icon: Handshake },
     ] },
     { title: 'Agence', items: [
-      { to: '/admin/contact',  label: 'Contact',  icon: EnvelopeSimple, badgeKey: 'contact' },
+      { to: '/admin/contact',  label: 'Contact',  icon: EnvelopeSimple, badgeKey: 'contact', need: 'messages' },
       { to: '/admin/questionnaires', label: 'Questionnaires', icon: ListChecks },
       { to: '/admin/membres',  label: 'Membres',  icon: UserGear, need: 'members' },
       { to: '/admin/reglages', label: 'Réglages', icon: Gear },
@@ -414,7 +414,7 @@ function AdminLayout() {
    *  - Refires whenever the route changes (cheap, gives the impression of "live").
    *  - 401-tolerant so the layout doesn't blow up if the token expires mid-session.
    */
-  const canScout = usePermissions().scouting
+  const { scouting: canScout, messages: canReadMessages } = usePermissions()
   useEffect(() => {
     let cancelled = false
     // Scouting inbox: only for roles that can open the cockpit.
@@ -428,13 +428,16 @@ function AdminLayout() {
         .catch(() => { /* silently ignore - badge falls back to 0 */ })
     }
 
-    api.get<{ meta?: { counts?: Record<string, number> } }>('/admin/contact-submissions?per_page=1&status=new', { auth: true })
-      .then((d) => {
-        if (cancelled) return
-        const count = d?.meta?.counts?.new ?? 0
-        setBadges((prev) => ({ ...prev, contact: count }))
-      })
-      .catch(() => { /* silently ignore */ })
+    // Contact messages are confidential: only the founder sees them, or their count.
+    if (canReadMessages) {
+      api.get<{ meta?: { counts?: Record<string, number> } }>('/admin/contact-submissions?per_page=1&status=new', { auth: true })
+        .then((d) => {
+          if (cancelled) return
+          const count = d?.meta?.counts?.new ?? 0
+          setBadges((prev) => ({ ...prev, contact: count }))
+        })
+        .catch(() => { /* silently ignore */ })
+    }
 
     api.get<{ meta?: { counts?: Record<string, number> } }>('/admin/support/applications?status=new', { auth: true })
       .then((d) => {
@@ -443,7 +446,7 @@ function AdminLayout() {
       })
       .catch(() => { /* silently ignore */ })
     return () => { cancelled = true }
-  }, [location.pathname, canScout])
+  }, [location.pathname, canScout, canReadMessages])
 
   // Switching space leads back to the page last opened there.
   useEffect(() => {
