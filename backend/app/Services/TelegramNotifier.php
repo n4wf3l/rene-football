@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -16,11 +18,12 @@ use Throwable;
  *                        `php artisan telegram:chats` lists the candidates.
  * Without both values nothing is sent and nothing fails.
  *
- * The bot is an administrator of the chat: it creates a personal invitation
- * link for each new back-office member, and Telegram reports who joined to
- * the webhook (/api/telegram/webhook, registered at each deploy by the
- * maintenance bootstrap). While a webhook is set, getUpdates is refused:
- * `php artisan telegram:chats` only helps before the first deploy.
+ * Each back-office member gets a personal link to the bot (startLink, as in
+ * the DKFC project); pressing Start links their private chat and they get
+ * the same alerts. Telegram reports it to the webhook (/api/telegram/webhook,
+ * registered at each deploy by the maintenance bootstrap). While a webhook
+ * is set, getUpdates is refused: `php artisan telegram:chats` only helps
+ * before the first deploy.
  */
 class TelegramNotifier
 {
@@ -31,16 +34,36 @@ class TelegramNotifier
         return $this->token() !== '' && $this->chatId() !== '';
     }
 
-    /** Sends an HTML-formatted message; true when Telegram accepted it. */
+    /**
+     * Sends an HTML-formatted alert to the agency chat and to every member
+     * who linked the bot (pressed Start on their personal link); true when
+     * the agency chat got it.
+     */
     public function send(string $html): bool
     {
         if (! $this->isConfigured()) {
             return false;
         }
 
+        $sent = $this->sendTo($this->chatId(), $html);
+        foreach ($this->memberChats() as $chatId) {
+            if ($chatId !== $this->chatId()) {
+                $this->sendTo($chatId, $html);
+            }
+        }
+        return $sent;
+    }
+
+    /** One message to one chat; true when Telegram accepted it. */
+    public function sendTo(int|string $chatId, string $html): bool
+    {
+        if ($this->token() === '') {
+            return false;
+        }
+
         try {
             $response = Http::asJson()->timeout(10)->post(self::API.$this->token().'/sendMessage', [
-                'chat_id'                  => $this->chatId(),
+                'chat_id'                  => $chatId,
                 'text'                     => $html,
                 'parse_mode'               => 'HTML',
                 'disable_web_page_preview' => true,
@@ -53,6 +76,25 @@ class TelegramNotifier
         } catch (Throwable $e) {
             Log::warning('Telegram message failed', ['error' => $e->getMessage()]);
             return false;
+        }
+    }
+
+    /** Private chats of the members who linked the bot and haven't blocked it. */
+    private function memberChats(): array
+    {
+        try {
+            return User::query()
+                ->where('is_admin', true)
+                ->whereNotNull('telegram_user_id')
+                ->whereNotNull('telegram_joined_at')
+                ->whereNull('telegram_left_at')
+                ->pluck('telegram_user_id')
+                ->map(fn ($id) => (string) $id)
+                ->unique()
+                ->values()
+                ->all();
+        } catch (Throwable $e) {
+            return [];
         }
     }
 
@@ -79,54 +121,35 @@ class TelegramNotifier
     }
 
     /**
-     * One-person invitation link to the chat (Telegram createChatInviteLink),
-     * or null when the bot can't create it (not configured, not an admin
-     * allowed to invite). $name is shown to the chat admins in Telegram.
+     * Personal link that opens the bot and sends it "/start <token>"
+     * (t.me/<bot>?start=<token>), or null when the bot isn't configured.
      */
-    public function createInviteLink(string $name, int $validDays = 30): ?string
+    public function startLink(string $token): ?string
     {
-        if (! $this->isConfigured()) {
-            return null;
-        }
-        try {
-            $response = Http::asJson()->timeout(10)->post(self::API.$this->token().'/createChatInviteLink', [
-                'chat_id'      => $this->chatId(),
-                'name'         => mb_substr($name, 0, 32),
-                'member_limit' => 1,
-                'expire_date'  => now()->addDays($validDays)->getTimestamp(),
-            ]);
-            $link = $response->json('result.invite_link');
-            if (! $response->successful() || ! is_string($link)) {
-                Log::warning('Telegram invite link refused', ['status' => $response->status(), 'body' => $response->json('description')]);
-                return null;
-            }
-            return $link;
-        } catch (Throwable $e) {
-            Log::warning('Telegram invite link failed', ['error' => $e->getMessage()]);
-            return null;
-        }
+        $username = $this->botUsername();
+        return $username ? "https://t.me/{$username}?start={$token}" : null;
     }
 
-    /** Disables a link sent earlier (a new one replaces it). */
-    public function revokeInviteLink(string $link): void
+    /** The bot's @username (getMe), remembered for a day. */
+    public function botUsername(): ?string
     {
-        if (! $this->isConfigured()) {
-            return;
+        if ($this->token() === '') {
+            return null;
         }
         try {
-            Http::asJson()->timeout(10)->post(self::API.$this->token().'/revokeChatInviteLink', [
-                'chat_id'     => $this->chatId(),
-                'invite_link' => $link,
-            ]);
+            $username = Cache::remember('telegram-bot-username', now()->addDay(), function () {
+                return Http::timeout(10)->get(self::API.$this->token().'/getMe')->json('result.username') ?: null;
+            });
+            return is_string($username) && $username !== '' ? $username : null;
         } catch (Throwable $e) {
-            Log::info('Telegram invite link not revoked', ['error' => $e->getMessage()]);
+            Log::warning('Telegram getMe failed', ['error' => $e->getMessage()]);
+            return null;
         }
     }
 
     /**
-     * Points Telegram's chat_member updates (joins and departures) to $url.
-     * Returns a small report for the deploy log, including whether the bot
-     * may create invitation links.
+     * Points the bot's updates (messages, blocks) to $url: members press
+     * Start on their personal link, Telegram tells the site.
      *
      * @return array<string, mixed>
      */
@@ -138,18 +161,14 @@ class TelegramNotifier
         $set = Http::asJson()->timeout(10)->post(self::API.$this->token().'/setWebhook', [
             'url'             => $url,
             'secret_token'    => $this->webhookSecret(),
-            'allowed_updates' => ['chat_member'],
+            'allowed_updates' => ['message', 'my_chat_member'],
         ]);
-        $me = Http::timeout(10)->get(self::API.$this->token().'/getMe')->json('result.id');
-        $rights = $me
-            ? Http::timeout(10)->get(self::API.$this->token().'/getChatMember', ['chat_id' => $this->chatId(), 'user_id' => $me])->json('result')
-            : null;
 
         return [
-            'ok'               => (bool) $set->json('ok'),
-            'webhook'          => $set->json('description'),
-            'bot_status'       => $rights['status'] ?? null,
-            'can_invite_users' => ($rights['status'] ?? null) === 'creator' || (bool) ($rights['can_invite_users'] ?? false),
+            'ok'           => (bool) $set->json('ok'),
+            'webhook'      => $set->json('description'),
+            'bot_username' => $this->botUsername(),
+            'linked'       => count($this->memberChats()),
         ];
     }
 
@@ -157,11 +176,6 @@ class TelegramNotifier
     public function webhookSecret(): string
     {
         return hash_hmac('sha256', 'rene-telegram-webhook', $this->token());
-    }
-
-    public function chatIdMatches(int|string $chatId): bool
-    {
-        return $this->chatId() !== '' && (string) $chatId === $this->chatId();
     }
 
     /**

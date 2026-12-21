@@ -14,7 +14,7 @@ import { useToast } from '../../components/ToastProvider'
  * Back-office members (superadmin only, backend AdminMemberController).
  * A new member gets a temporary password, set here and handed over by the
  * superadmin (they must replace it at the first login), and an access email
- * with a link to choose their own and a personal Telegram invitation. The
+ * with a link to choose their own and a personal link to the Telegram bot. The
  * table shows whether each member chose their password and joined the
  * channel. A superadmin can also give a member a new temporary password
  * (lost password) or send the access email again. Founder accounts and the
@@ -158,8 +158,8 @@ export default function AdminMembers() {
         const res = await api.post<{ email_sent: boolean; email_error: string | null; telegram_invited: boolean; founder: boolean }>('/admin/members', form, { auth: true })
         if (res.founder && res.email_sent) toast.success(`Compte du fondateur créé. ${form.email} reçoit un e-mail pour choisir lui-même son mot de passe : le mot de passe provisoire n’est pas utilisé.`)
         else if (!res.email_sent) toast.error(`Membre ajouté, mais l’e-mail d’accès n’a pas pu partir${res.email_error ? ` (${res.email_error})` : ''}. Renvoyez-le depuis la liste avec l’enveloppe.`)
-        else if (!res.telegram_invited) toast.info(`Membre ajouté et e-mail envoyé à ${form.email}, sans invitation Telegram (le bot n’a pas pu créer le lien). Transmettez-lui son mot de passe provisoire.`)
-        else toast.success(`Membre ajouté. E-mail envoyé à ${form.email} avec son lien de mot de passe et son invitation Telegram. Transmettez-lui son mot de passe provisoire.`)
+        else if (!res.telegram_invited) toast.info(`Membre ajouté et e-mail envoyé à ${form.email}, sans lien Telegram (bot Telegram indisponible). Transmettez-lui son mot de passe provisoire.`)
+        else toast.success(`Membre ajouté. E-mail envoyé à ${form.email} avec son lien de mot de passe et son lien vers le bot Telegram. Transmettez-lui son mot de passe provisoire.`)
       } else if (typeof editing === 'number') {
         const current = members.find((m) => m.id === editing)
         const payload = current && isMe(current) ? { name: form.name, email: form.email } : { name: form.name, email: form.email, role: form.role }
@@ -199,8 +199,8 @@ export default function AdminMembers() {
     try {
       const res = await api.post<{ telegram_invited: boolean }>(`/admin/members/${m.id}/invitation`, {}, { auth: true })
       toast.success(res.telegram_invited
-        ? `E-mail d’accès renvoyé à ${m.email} (nouveau lien de mot de passe et invitation Telegram).`
-        : `E-mail d’accès renvoyé à ${m.email}, sans invitation Telegram (le bot n’a pas pu créer le lien).`)
+        ? `E-mail d’accès renvoyé à ${m.email} (nouveau lien de mot de passe et lien vers le bot Telegram).`
+        : `E-mail d’accès renvoyé à ${m.email}, sans lien Telegram (bot Telegram indisponible).`)
       await reload()
     } catch (err: unknown) {
       toast.error(errorsFrom(err).message)
@@ -307,7 +307,7 @@ export default function AdminMembers() {
           {editing === 'new' && (
             <fieldset className="space-y-2">
               <p className="text-xs text-zinc-500 dark:text-stone-400">
-                Vous transmettez vous-même ce mot de passe provisoire au membre. Il reçoit aussi un e-mail avec un lien pour choisir le sien (valable 72 heures) et son invitation personnelle au canal Telegram de l’agence. À sa première connexion, il devra le changer.
+                Vous transmettez vous-même ce mot de passe provisoire au membre. Il reçoit aussi un e-mail avec un lien pour choisir le sien (valable 72 heures) et un lien personnel vers le bot Telegram de l’agence : en appuyant sur « Démarrer », il reçoit les alertes. À sa première connexion, il devra le changer.
               </p>
                 <label className="block max-w-md">
                   <span className={LABEL}>Mot de passe provisoire *</span>
@@ -435,19 +435,19 @@ export default function AdminMembers() {
                 </td>
                 <td className="px-4 py-3">
                   {m.telegram.status === 'joined' ? (
-                    <span className={BADGE_OK}>Rejoint le {date(m.telegram.joined_at)}</span>
+                    <span className={BADGE_OK}>Relié le {date(m.telegram.joined_at)}</span>
                   ) : m.telegram.status === 'invited' ? (
-                    <span className={BADGE_WAIT} title={`Invitation envoyée le ${date(m.telegram.invited_at)}`}>Invité, pas encore rejoint</span>
+                    <span className={BADGE_WAIT} title={`Lien envoyé le ${date(m.telegram.invited_at)}`}>Lien envoyé, pas encore démarré</span>
                   ) : m.telegram.status === 'left' ? (
-                    <span className={BADGE_BAD}>A quitté le {date(m.telegram.left_at)}</span>
+                    <span className={BADGE_BAD}>Bot bloqué le {date(m.telegram.left_at)}</span>
                   ) : (
-                    <span className={BADGE_OFF} title="Aucune invitation envoyée depuis le site.">Non invité</span>
+                    <span className={BADGE_OFF} title="Aucun lien vers le bot envoyé depuis le site.">Non invité</span>
                   )}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
                     {!isMe(m) && (m.must_change_password || m.invitation_pending || m.telegram.status !== 'joined') && (
-                      <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’e-mail d’accès à ${m.name}`} title="Renvoyer l’e-mail d’accès (lien de mot de passe et invitation Telegram)">
+                      <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’e-mail d’accès à ${m.name}`} title="Renvoyer l’e-mail d’accès (lien de mot de passe et lien vers le bot Telegram)">
                         <EnvelopeSimple size={15} />
                       </button>
                     )}

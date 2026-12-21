@@ -49,6 +49,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'telegram_invite_link',
+        'telegram_start_token',
     ];
 
     protected function casts(): array
