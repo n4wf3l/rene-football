@@ -72,14 +72,23 @@ class ContactSubmissionTest extends TestCase
         $this->assertSame('joueur', $submission->payload['_reason'] ?? null);
     }
 
-    public function test_submissions_go_to_email_only_never_to_telegram(): void
+    public function test_submissions_reach_the_founder_telegram_only(): void
     {
         config(['services.telegram.bot_token' => 'test-token', 'services.telegram.chat_id' => '-1001234']);
         \Illuminate\Support\Facades\Http::fake();
 
+        // Nobody linked as founder yet: nothing leaves, not even to the agency chat.
         $this->postJson('/api/contact', $this->playerPayload())->assertStatus(201);
-
         \Illuminate\Support\Facades\Http::assertNothingSent();
+
+        \App\Models\User::factory()->role('fondateur')->create(['telegram_user_id' => 900, 'telegram_joined_at' => now()]);
+        \App\Models\User::factory()->role('superadmin')->create(['telegram_user_id' => 901, 'telegram_joined_at' => now()]);
+
+        $this->postJson('/api/contact', $this->playerPayload())->assertStatus(201);
+        $chats = collect(\Illuminate\Support\Facades\Http::recorded())->map(fn ($pair) => (string) $pair[0]['chat_id'])->all();
+        $this->assertSame(['900'], $chats);
+        $text = \Illuminate\Support\Facades\Http::recorded()[0][0]['text'];
+        $this->assertStringContainsString('Nouvelle demande de contact', $text);
     }
 
     public function test_email_is_normalised_to_lowercase(): void

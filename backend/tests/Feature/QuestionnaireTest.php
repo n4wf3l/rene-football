@@ -68,44 +68,18 @@ class QuestionnaireTest extends TestCase
         $this->getJson('/api/questionnaires/unknown-token')->assertNotFound();
     }
 
-    public function test_the_telegram_channel_follows_the_questionnaire(): void
+    public function test_questionnaires_send_nothing_to_telegram(): void
     {
         Mail::fake();
         config(['services.telegram.bot_token' => 'test-token', 'services.telegram.chat_id' => '-1001234']);
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => []])]);
-        $texts = fn () => collect(Http::recorded())->map(fn ($pair) => $pair[0]['text'])->values();
 
         [$q, $code] = $this->issue();
-        $this->assertCount(1, $texts());
-        $this->assertStringContainsString('Questionnaire créé', $texts()[0]);
-        $this->assertStringContainsString('Pour René', $texts()[0]);
-        $this->assertStringNotContainsString($code, $texts()[0]);
-
-        // Opened: announced the first time only.
         $this->postJson("/api/questionnaires/{$q->token}/open", ['code' => $code])->assertOk();
-        $this->postJson("/api/questionnaires/{$q->token}/open", ['code' => $code])->assertOk();
-        $this->assertCount(2, $texts());
-        $this->assertStringContainsString('René a ouvert', $texts()[1]);
-
-        // Draft saves stay quiet.
-        $answers = ['billing_period' => ['month'], 'services' => ['trials' => ['elite']], 'notes' => 'Bouton <WhatsApp>'];
-        $this->postJson("/api/questionnaires/{$q->token}/answers", ['code' => $code, 'answers' => $answers])->assertOk();
-        $this->assertCount(2, $texts());
-
-        // Sent: a headline, then the answers themselves.
+        $answers = ['billing_period' => ['month'], 'services' => ['trials' => ['elite']]];
         $this->postJson("/api/questionnaires/{$q->token}/answers", ['code' => $code, 'answers' => $answers, 'submit' => true])->assertOk();
-        $sent = $texts()->slice(2)->implode("\n");
-        $this->assertStringContainsString('Questionnaire envoyé', $sent);
-        $this->assertStringContainsString('<b>LES FORMULES</b>', $sent);
-        $this->assertStringContainsString('• Chaque mois', $sent);
-        $this->assertStringContainsString('• Elite : Organisation d\'essais en club', $sent);
-        $this->assertStringContainsString('Bouton &lt;WhatsApp&gt;', $sent);
-        $this->assertStringNotContainsString($code, $sent);
-        Http::assertSent(fn (Request $r) => mb_strlen($r['text']) <= 4096);
 
-        // Sending again says so.
-        $this->postJson("/api/questionnaires/{$q->token}/answers", ['code' => $code, 'answers' => $answers, 'submit' => true])->assertOk();
-        $this->assertTrue($texts()->contains(fn ($t) => str_contains($t, 'Questionnaire renvoyé')));
+        Http::assertNothingSent();
     }
 
     public function test_answers_are_cleaned_saved_and_sent_as_a_brief(): void

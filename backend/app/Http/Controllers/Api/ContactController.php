@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactSubmission;
+use App\Services\ContactTelegramMessage;
+use App\Services\TelegramNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -124,6 +126,12 @@ class ContactController extends Controller
         ]);
 
         $this->notify($submission);
+        // Confidential: the founder's own Telegram only, after the response.
+        app(TelegramNotifier::class)->sendAfterResponse(
+            ContactTelegramMessage::build($submission),
+            ['submission_id' => $submission->id],
+            TelegramNotifier::FOUNDER,
+        );
 
         return response()->json([
             'data' => [

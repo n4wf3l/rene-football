@@ -142,6 +142,7 @@ class SupportController extends Controller
             .'Formule '.e((string) $a->plan_name).' · joueur de '.$age.' ans'."\n"
             .'<a href="'.e($adminUrl).'">Ouvrir dans le back-office</a>',
             ['support_application' => $a->id],
+            TelegramNotifier::FOUNDER,
         );
     }
 }

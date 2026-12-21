@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Questionnaire;
-use App\Services\QuestionnaireTelegram;
 use App\Support\Questionnaires\QuestionnaireTemplates;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,7 +35,6 @@ class QuestionnaireController extends Controller
         $q = $this->unlock($request, $token);
         if (! $q->opened_at) {
             $q->forceFill(['opened_at' => now()])->save();
-            app(QuestionnaireTelegram::class)->opened($q);
         }
         $def = $q->definition();
 
@@ -100,7 +98,7 @@ class QuestionnaireController extends Controller
         return $q;
     }
 
-    /** The brief by email and on Telegram. Never fails the request. */
+    /** The brief by email (no Telegram alert for questionnaires). Never fails the request. */
     private function notify(Questionnaire $q, bool $again): void
     {
         $admin = rtrim((string) config('app.url'), '/').'/admin/questionnaires';
@@ -113,7 +111,5 @@ class QuestionnaireController extends Controller
         } catch (Throwable $e) {
             Log::warning('Questionnaire mail failed', ['id' => $q->id, 'error' => $e->getMessage()]);
         }
-
-        app(QuestionnaireTelegram::class)->submitted($q, $again);
     }
 }
