@@ -62,7 +62,8 @@ class FounderRoleTest extends TestCase
         $this->patchJson("/api/admin/members/{$founder->id}", ['name' => 'Autre'])->assertForbidden();
         $this->postJson("/api/admin/members/{$founder->id}/temporary-password", ['password' => 'Provisoire2026'])->assertForbidden();
         // Sending his access again is fine: it only reaches his own mailbox.
-        $this->postJson("/api/admin/members/{$founder->id}/invitation")->assertOk();
+        $founder->forceFill(['must_change_password' => true])->save();
+        $this->postJson("/api/admin/members/{$founder->id}/invitation")->assertOk()->assertJsonPath('sent', 'access');
         $this->deleteJson("/api/admin/members/{$founder->id}")->assertForbidden();
         $this->assertSame('fondateur', $founder->fresh()->role);
     }

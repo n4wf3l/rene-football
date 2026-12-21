@@ -120,6 +120,28 @@ class MemberOnboardingTest extends TestCase
         $this->assertNull($nina->fresh()->telegram_start_token);
     }
 
+    public function test_the_envelope_sends_only_what_is_missing(): void
+    {
+        $nina = User::factory()->admin()->role('scout')->create(['email' => 'nina@ex.test', 'name' => 'Nina Scout', 'must_change_password' => false]);
+
+        // Password already chosen: a short Telegram email, nothing about passwords.
+        $this->postJson("/api/admin/members/{$nina->id}/invitation")->assertOk()
+            ->assertJsonPath('sent', 'telegram')
+            ->assertJsonPath('data.telegram.status', 'invited');
+        $this->assertNotNull($nina->fresh()->telegram_start_token);
+        $this->assertDatabaseMissing('member_invitation_tokens', ['email' => 'nina@ex.test']);
+
+        // Linked too: nothing left to send.
+        $this->webhook($this->start('/start '.$nina->fresh()->telegram_start_token))->assertOk();
+        $this->postJson("/api/admin/members/{$nina->id}/invitation")->assertStatus(422)
+            ->assertJsonPath('message', 'Rien à renvoyer : Nina Scout a choisi son mot de passe et reçoit déjà les alertes Telegram.');
+
+        // Password still to choose: the whole access email.
+        $nina->forceFill(['must_change_password' => true])->save();
+        $this->postJson("/api/admin/members/{$nina->id}/invitation")->assertOk()->assertJsonPath('sent', 'access');
+        $this->assertDatabaseHas('member_invitation_tokens', ['email' => 'nina@ex.test']);
+    }
+
     public function test_the_password_column_follows_the_member(): void
     {
         $this->postJson('/api/admin/members', [
