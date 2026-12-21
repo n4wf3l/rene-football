@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -156,6 +157,26 @@ class TelegramNotifier
     {
         $username = $this->botUsername();
         return $username ? "https://t.me/{$username}?start={$token}" : null;
+    }
+
+    /**
+     * Gives the member a new single-use start token (the previous link stops
+     * working) and returns their personal link, or null when the bot isn't
+     * configured.
+     */
+    public function issueStartLink(User $member): ?string
+    {
+        $token = Str::random(32);
+        $link = $this->startLink($token);
+        if ($link === null) {
+            return null;
+        }
+        $member->forceFill([
+            'telegram_start_token' => $token,
+            'telegram_invited_at'  => now(),
+        ])->save();
+
+        return $link;
     }
 
     /** The bot's @username (getMe), remembered for a day. */

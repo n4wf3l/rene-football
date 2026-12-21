@@ -142,6 +142,21 @@ class MemberOnboardingTest extends TestCase
         $this->assertDatabaseHas('member_invitation_tokens', ['email' => 'nina@ex.test']);
     }
 
+    public function test_a_member_links_their_own_telegram_without_email(): void
+    {
+        $me = User::where('role', 'superadmin')->first();
+        $link = $this->postJson('/api/admin/telegram-link')->assertOk()->json('link');
+        $this->assertStringStartsWith('https://t.me/ReneFootballBot?start=', $link);
+        Mail::assertNothingSent();
+
+        $this->webhook($this->start('/start '.substr($link, strlen('https://t.me/ReneFootballBot?start='))))->assertOk();
+        $this->assertNotNull($me->fresh()->telegram_joined_at);
+        $this->assertSame('joined', $this->memberRow($me->email)['telegram']['status']);
+
+        config(['services.telegram.bot_token' => '']);
+        $this->postJson('/api/admin/telegram-link')->assertStatus(502);
+    }
+
     public function test_the_password_column_follows_the_member(): void
     {
         $this->postJson('/api/admin/members', [

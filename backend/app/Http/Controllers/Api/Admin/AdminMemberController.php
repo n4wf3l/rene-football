@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -352,17 +351,7 @@ class AdminMemberController extends Controller
         if ($member->telegram_joined_at && ! $member->telegram_left_at) {
             return null;
         }
-        $token = Str::random(32);
-        $link = app(TelegramNotifier::class)->startLink($token);
-        if ($link === null) {
-            return null;
-        }
-        $member->forceFill([
-            'telegram_start_token' => $token,
-            'telegram_invited_at'  => now(),
-        ])->save();
-
-        return $link;
+        return app(TelegramNotifier::class)->issueStartLink($member);
     }
 
     private function present(User $u, bool $invitationPending): array
