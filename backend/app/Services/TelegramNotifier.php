@@ -29,27 +29,49 @@ class TelegramNotifier
 {
     private const API = 'https://api.telegram.org/bot';
 
+    /**
+     * Who gets an alert. The agency chat (TELEGRAM_CHAT_ID) counts as a
+     * superadmin: it never gets the founder-only alerts.
+     *   EVERYONE — the agency chat and every linked member (articles,
+     *              players, birthdays);
+     *   LEADERS  — the agency chat, linked founders and superadmins (logins);
+     *   FOUNDER  — linked founders only (contact forms, support requests).
+     */
+    public const EVERYONE = 'everyone';
+    public const LEADERS = 'leaders';
+    public const FOUNDER = 'founder';
+
+    private const AUDIENCE_ROLES = [
+        self::EVERYONE => null,
+        self::LEADERS  => ['fondateur', 'superadmin'],
+        self::FOUNDER  => ['fondateur'],
+    ];
+
     public function isConfigured(): bool
     {
         return $this->token() !== '' && $this->chatId() !== '';
     }
 
     /**
-     * Sends an HTML-formatted alert to the agency chat and to every member
-     * who linked the bot (pressed Start on their personal link); true when
-     * the agency chat got it.
+     * Sends an HTML-formatted alert to its audience (see EVERYONE, LEADERS,
+     * FOUNDER): the agency chat when it is included, and the members who
+     * linked the bot (pressed Start on their personal link) with a role in
+     * it. True when at least one chat got it.
      */
-    public function send(string $html): bool
+    public function send(string $html, string $audience = self::EVERYONE): bool
     {
-        if (! $this->isConfigured()) {
+        if (! $this->isConfigured() || ! array_key_exists($audience, self::AUDIENCE_ROLES)) {
             return false;
         }
 
-        $sent = $this->sendTo($this->chatId(), $html);
-        foreach ($this->memberChats() as $chatId) {
-            if ($chatId !== $this->chatId()) {
-                $this->sendTo($chatId, $html);
-            }
+        $chats = $audience === self::FOUNDER ? [] : [$this->chatId()];
+        foreach ($this->memberChats(self::AUDIENCE_ROLES[$audience]) as $chatId) {
+            $chats[] = $chatId;
+        }
+
+        $sent = false;
+        foreach (array_unique($chats) as $chatId) {
+            $sent = $this->sendTo($chatId, $html) || $sent;
         }
         return $sent;
     }
@@ -79,12 +101,18 @@ class TelegramNotifier
         }
     }
 
-    /** Private chats of the members who linked the bot and haven't blocked it. */
-    private function memberChats(): array
+    /**
+     * Private chats of the members who linked the bot and haven't blocked it,
+     * limited to some roles (null: everyone).
+     *
+     * @param  string[]|null  $roles
+     */
+    private function memberChats(?array $roles = null): array
     {
         try {
             return User::query()
                 ->where('is_admin', true)
+                ->when($roles !== null, fn ($q) => $q->whereIn('role', $roles))
                 ->whereNotNull('telegram_user_id')
                 ->whereNotNull('telegram_joined_at')
                 ->whereNull('telegram_left_at')
@@ -104,16 +132,16 @@ class TelegramNotifier
      * Each message goes out once, even if the application handles several
      * requests (tests) and runs its terminating callbacks again.
      */
-    public function sendAfterResponse(string $html, array $logContext = []): void
+    public function sendAfterResponse(string $html, array $logContext = [], string $audience = self::EVERYONE): void
     {
         $done = false;
-        app()->terminating(function () use (&$done, $html, $logContext) {
+        app()->terminating(function () use (&$done, $html, $logContext, $audience) {
             if ($done) {
                 return;
             }
             $done = true;
             try {
-                $this->send($html);
+                $this->send($html, $audience);
             } catch (Throwable $e) {
                 Log::warning('Telegram deferred message failed', $logContext + ['error' => $e->getMessage()]);
             }

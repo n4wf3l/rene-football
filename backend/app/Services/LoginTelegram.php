@@ -32,7 +32,7 @@ class LoginTelegram
             $this->esc($user->email),
             '',
             ...$this->context($request),
-        ]), ['event' => 'login', 'user' => $user->id]);
+        ]), ['event' => 'login', 'user' => $user->id], TelegramNotifier::LEADERS);
     }
 
     public function refused(User $user, Request $request, string $reason): void
@@ -50,7 +50,7 @@ class LoginTelegram
             ...$this->context($request),
             '',
             '<i>Si ce n\'est pas vous, changez le mot de passe de ce compte.</i>',
-        ]), ['event' => 'login-refused', 'user' => $user->id]);
+        ]), ['event' => 'login-refused', 'user' => $user->id], TelegramNotifier::LEADERS);
     }
 
     /** @return string[] */
