@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowsClockwise, Copy, EnvelopeSimple, Key, PencilSimple, Plus, Trash, X as XIcon } from '@phosphor-icons/react'
+import { ArrowsClockwise, Copy, EnvelopeSimple, Key, PencilSimple, Plus, TelegramLogo, Trash, X as XIcon } from '@phosphor-icons/react'
 import { api, ApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { ROLE_LABELS, type AdminRole } from '../../auth/permissions'
@@ -203,6 +203,29 @@ export default function AdminMembers() {
       else toast.success(`E-mail d’accès renvoyé à ${m.email}, sans lien Telegram (bot Telegram indisponible).`)
       await reload()
     } catch (err: unknown) {
+      toast.error(errorsFrom(err).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  // Own row: opens the bot straight away (no email). The tab is opened
+  // before the request so the browser doesn't block it as a pop-up.
+  const linkMyTelegram = async () => {
+    if (busy != null) return
+    const tab = window.open('', '_blank')
+    setBusy(-1)
+    try {
+      const res = await api.post<{ link: string }>('/admin/telegram-link', {}, { auth: true })
+      if (tab) {
+        tab.opener = null
+        tab.location.href = res.link
+      } else {
+        window.location.href = res.link
+      }
+      toast.info('Appuyez sur « Démarrer » dans Telegram, puis rafraîchissez cette page.')
+    } catch (err: unknown) {
+      tab?.close()
       toast.error(errorsFrom(err).message)
     } finally {
       setBusy(null)
@@ -446,6 +469,11 @@ export default function AdminMembers() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
+                    {isMe(m) && m.telegram.status !== 'joined' && (
+                      <button type="button" onClick={linkMyTelegram} disabled={busy != null} className={ICON_BUTTON} aria-label="Relier mon Telegram" title="Relier mon Telegram : ouvre le bot, appuyez sur « Démarrer »">
+                        <TelegramLogo size={15} />
+                      </button>
+                    )}
                     {!isMe(m) && (m.must_change_password || m.telegram.status !== 'joined') && (
                       <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={m.must_change_password ? `Renvoyer l’e-mail d’accès à ${m.name}` : `Envoyer le lien Telegram à ${m.name}`} title={m.must_change_password ? 'Renvoyer l’e-mail d’accès (lien de mot de passe et lien vers le bot Telegram)' : 'Envoyer le lien vers le bot Telegram par e-mail (mot de passe déjà choisi)'}>
                         <EnvelopeSimple size={15} />

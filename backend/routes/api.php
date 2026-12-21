@@ -128,6 +128,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/analytics', [AdminAnalyticsController::class, 'overview']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/password', [AuthController::class, 'changePassword']);
+    Route::post('/telegram-link', [AuthController::class, 'telegramLink']);
 
     Route::get('/players', [AdminPlayerController::class, 'index']);
     Route::post('/players', [AdminPlayerController::class, 'store']);

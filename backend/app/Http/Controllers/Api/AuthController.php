@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\LoginTelegram;
+use App\Services\TelegramNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -44,6 +45,20 @@ class AuthController extends Controller
             'token' => $token,
             'user'  => $this->payload($user),
         ]);
+    }
+
+    /**
+     * The signed-in member's own personal link to the bot, opened straight
+     * away (no email): pressing Start links their Telegram to their account.
+     */
+    public function telegramLink(Request $request, TelegramNotifier $telegram): JsonResponse
+    {
+        $link = $telegram->issueStartLink($request->user());
+        if ($link === null) {
+            return response()->json(['message' => 'Le bot Telegram est indisponible : aucun lien n\'a pu être préparé.'], 502);
+        }
+
+        return response()->json(['link' => $link]);
     }
 
     /**
