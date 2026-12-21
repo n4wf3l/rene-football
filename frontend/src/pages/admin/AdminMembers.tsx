@@ -197,10 +197,10 @@ export default function AdminMembers() {
     if (busy != null) return
     setBusy(m.id)
     try {
-      const res = await api.post<{ telegram_invited: boolean }>(`/admin/members/${m.id}/invitation`, {}, { auth: true })
-      toast.success(res.telegram_invited
-        ? `E-mail d’accès renvoyé à ${m.email} (nouveau lien de mot de passe et lien vers le bot Telegram).`
-        : `E-mail d’accès renvoyé à ${m.email}, sans lien Telegram (bot Telegram indisponible).`)
+      const res = await api.post<{ sent: 'access' | 'telegram'; telegram_invited: boolean }>(`/admin/members/${m.id}/invitation`, {}, { auth: true })
+      if (res.sent === 'telegram') toast.success(`Lien Telegram envoyé par e-mail à ${m.email}.`)
+      else if (res.telegram_invited) toast.success(`E-mail d’accès renvoyé à ${m.email} (lien de mot de passe et lien vers le bot Telegram).`)
+      else toast.success(`E-mail d’accès renvoyé à ${m.email}, sans lien Telegram (bot Telegram indisponible).`)
       await reload()
     } catch (err: unknown) {
       toast.error(errorsFrom(err).message)
@@ -446,8 +446,8 @@ export default function AdminMembers() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
-                    {!isMe(m) && (m.must_change_password || m.invitation_pending || m.telegram.status !== 'joined') && (
-                      <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={`Renvoyer l’e-mail d’accès à ${m.name}`} title="Renvoyer l’e-mail d’accès (lien de mot de passe et lien vers le bot Telegram)">
+                    {!isMe(m) && (m.must_change_password || m.telegram.status !== 'joined') && (
+                      <button type="button" onClick={() => resendInvitation(m)} disabled={busy != null} className={ICON_BUTTON} aria-label={m.must_change_password ? `Renvoyer l’e-mail d’accès à ${m.name}` : `Envoyer le lien Telegram à ${m.name}`} title={m.must_change_password ? 'Renvoyer l’e-mail d’accès (lien de mot de passe et lien vers le bot Telegram)' : 'Envoyer le lien vers le bot Telegram par e-mail (mot de passe déjà choisi)'}>
                         <EnvelopeSimple size={15} />
                       </button>
                     )}

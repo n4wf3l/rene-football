@@ -175,6 +175,33 @@ class AdminMemberController extends Controller
         // Allowed for a founder's account too: the email goes to their own
         // address only, so whoever clicks never learns their password.
 
+        // Only what is missing: the whole access while the password isn't
+        // chosen yet, the Telegram link alone once it is.
+        if (! $member->must_change_password) {
+            if ($member->telegram_joined_at && ! $member->telegram_left_at) {
+                return response()->json([
+                    'message' => "Rien à renvoyer : {$member->name} a choisi son mot de passe et reçoit déjà les alertes Telegram.",
+                ], 422);
+            }
+            $sent = $this->sendTelegramOnly($member);
+            if ($sent === null) {
+                return response()->json([
+                    'message' => 'Le bot Telegram est indisponible : aucun lien n\'a pu être préparé.',
+                ], 502);
+            }
+            if (! $sent['email']) {
+                return response()->json([
+                    'message' => 'L\'e-mail Telegram n\'a pas pu être envoyé'.($sent['error'] ? ' : '.$sent['error'] : '.'),
+                ], 502);
+            }
+
+            return response()->json([
+                'data'             => $this->present($member->fresh(), DB::table('member_invitation_tokens')->where('email', $member->email)->exists()),
+                'sent'             => 'telegram',
+                'telegram_invited' => true,
+            ]);
+        }
+
         $sent = $this->sendAccess($member, $request->user());
         if (! $sent['email']) {
             return response()->json([
@@ -184,6 +211,7 @@ class AdminMemberController extends Controller
 
         return response()->json([
             'data'             => $this->present($member->fresh(), true),
+            'sent'             => 'access',
             'telegram_invited' => $sent['telegram'],
         ]);
     }
@@ -257,25 +285,62 @@ class AdminMemberController extends Controller
                 '',
                 'Alertes Telegram de l\'agence : ouvrez ce lien personnel, puis appuyez sur « Démarrer » dans Telegram :',
                 $telegramLink,
-                'Vous recevrez ainsi les alertes de l\'agence (demandes, questionnaires, connexions au back-office). Ce lien ne sert qu\'une fois.',
+                'Vous recevrez ainsi les alertes de l\'agence qui concernent votre rôle. Ce lien ne sert qu\'une fois.',
             );
         }
         array_push($lines, '', 'Rene Football');
 
-        try {
-            Mail::raw(implode("\n", $lines), function ($message) use ($member) {
-                $message->to($member->email, $member->name)->subject('Votre accès à l\'espace agence · Rene Football');
-            });
-            $email = true;
-            $error = null;
-        } catch (Throwable $e) {
-            Log::warning('Member access email failed', ['user_id' => $member->id, 'error' => $e->getMessage()]);
-            $email = false;
-            // Shown to the superadmin so the cause can be fixed (SMTP answer…).
-            $error = mb_substr(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 0, 240);
-        }
+        [$email, $error] = $this->mail($member, 'Votre accès à l\'espace agence · Rene Football', $lines);
 
         return ['email' => $email, 'error' => $error, 'telegram' => $telegramLink !== null || $inChannel];
+    }
+
+    /**
+     * Short email with the personal bot link only, for a member who already
+     * chose their password. Null when no link could be made (bot down).
+     *
+     * @return array{email: bool, error: ?string}|null
+     */
+    private function sendTelegramOnly(User $member): ?array
+    {
+        $link = $this->telegramInvitation($member);
+        if ($link === null) {
+            return null;
+        }
+
+        [$email, $error] = $this->mail($member, 'Vos alertes Telegram · Rene Football', [
+            "Bonjour {$member->name},",
+            '',
+            'Recevez les alertes de l\'espace agence Rene Football sur Telegram.',
+            'Ouvrez ce lien personnel, puis appuyez sur « Démarrer » dans Telegram :',
+            $link,
+            '',
+            'Vous recevrez ainsi les alertes de l\'agence qui concernent votre rôle. Ce lien ne sert qu\'une fois.',
+            '',
+            'Rene Football',
+        ]);
+
+        return ['email' => $email, 'error' => $error];
+    }
+
+    /**
+     * Sends a plain-text email; on failure returns the SMTP cause, shown to
+     * the superadmin so it can be fixed.
+     *
+     * @param  string[]  $lines
+     * @return array{0: bool, 1: ?string}
+     */
+    private function mail(User $member, string $subject, array $lines): array
+    {
+        try {
+            Mail::raw(implode("\n", $lines), function ($message) use ($member, $subject) {
+                $message->to($member->email, $member->name)->subject($subject);
+            });
+            return [true, null];
+        } catch (Throwable $e) {
+            Log::warning('Member email failed', ['user_id' => $member->id, 'error' => $e->getMessage()]);
+            return [false, mb_substr(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 0, 240)];
+        }
     }
 
     /**
