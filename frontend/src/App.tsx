@@ -124,7 +124,7 @@ function App() {
                 <Route path="presentations/nouvelle" element={<AdminPresentationEdit creating />} />
                 <Route path="presentations/annonce" element={<AdminAnnouncement />} />
                 <Route path="presentations/:id/edit" element={<AdminPresentationEdit />} />
-                <Route path="contact" element={<AdminContact />} />
+                <Route path="contact" element={<RequirePermission need="messages"><AdminContact /></RequirePermission>} />
                 <Route path="reglages" element={<AdminSettings />} />
                 <Route path="partenaires" element={<AdminPartners />} />
                 <Route path="membres" element={<RequirePermission need="members"><AdminMembers /></RequirePermission>} />

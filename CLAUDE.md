@@ -159,13 +159,17 @@ seeder throw une exception si on tente de le lancer en production —
 l'admin prod se crée manuellement via tinker avec un mot de passe fort
 (cf [DEPLOYMENT.md](DEPLOYMENT.md) §2).
 
-Rôles du back-office (`users.role`, cf `User::ROLES`) : **superadmin** (tout +
-page Membres, seul à ajouter / modifier / supprimer des comptes), **admin**
+Rôles du back-office (`users.role`, cf `User::ROLES`) : **fondateur** (tout, et
+**seul** à lire les messages de contact — confidentiels, même pour le superadmin —
+et à attribuer le rôle fondateur ou toucher un compte fondateur), **superadmin** (tout sauf les
+messages + page Membres, seul à ajouter / modifier / supprimer des comptes), **admin**
 (sans Scouting ni Data analyse), **scout** (Scouting, sans Data analyse),
 **analyst** (Data analyse, sans Scouting). Le tableau de bord sportif est
-visible par tous. Côté API : middleware `role:superadmin,scout` ; côté SPA :
-`usePermissions()` / `<RequirePermission>` (`frontend/src/auth/permissions.tsx`).
+visible par tous. Côté API : middleware `role:superadmin,scout` (le fondateur
+passe partout ; `role:fondateur` = lui seul) ; côté SPA : `usePermissions()` /
+`<RequirePermission>` (`frontend/src/auth/permissions.tsx`, permission `messages`).
 
-`admin@` est superadmin. Autres comptes de démo : `chef1234`, `youth1234`,
+`admin@` est superadmin. `fondateur1234` (`fondateur@rene-football.test`) est le
+fondateur. Autres comptes de démo : `chef1234`, `youth1234`,
 `scout1234` (rôle scout, emails `chef@` / `jeunes@` / `scout@rene-football.test`),
 `data1234` (data analyste, `analyste@`), `agence1234` (admin, `agence@`).

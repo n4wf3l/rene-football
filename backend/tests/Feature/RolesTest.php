@@ -59,7 +59,7 @@ class RolesTest extends TestCase
         $this->as($role)->getJson('/api/admin/me')
             ->assertOk()
             ->assertJsonPath('role', $role)
-            ->assertJsonPath('permissions', ['scouting' => $scouting, 'analysis' => $analysis, 'members' => $members]);
+            ->assertJsonPath('permissions', ['scouting' => $scouting, 'analysis' => $analysis, 'members' => $members, 'messages' => false]);
     }
 
     public function test_only_a_superadmin_can_add_edit_or_delete_members(): void

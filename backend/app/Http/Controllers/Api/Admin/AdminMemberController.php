@@ -26,7 +26,9 @@ use Throwable;
  * agency Telegram channel. The list shows whether each member has chosen
  * their password and joined the channel (TelegramWebhookController).
  * A superadmin can also set a new temporary password for a member who lost
- * theirs, or send the access email again. A superadmin can't change their own role nor
+ * theirs, or send the access email again. Founder accounts are out of a
+ * superadmin's reach: only a founder may give the founder role or edit,
+ * delete or reset a founder. A member can't change their own role nor
  * delete their own account, so there is always at least one superadmin.
  */
 class AdminMemberController extends Controller
@@ -52,9 +54,18 @@ class AdminMemberController extends Controller
             'role'  => ['required', Rule::in(array_keys(User::ROLES))],
             'password' => ['required', 'string', User::passwordRule()],
         ], $this->messages());
+        $this->guardFounderRole($request->user(), $data['role']);
 
         $temporary = $data['password'];
         unset($data['password']);
+        // René's own address: his account is the founder's, whoever creates it.
+        // Nobody else may know its password (the messages are his alone), so
+        // the typed one is not used: he chooses his own with the email link.
+        $founder = User::isFounderEmail($data['email']);
+        if ($founder) {
+            $data['role'] = 'fondateur';
+            $temporary = \Illuminate\Support\Str::random(48);
+        }
 
         $member = User::create($data + [
             'password'             => Hash::make($temporary),
@@ -68,12 +79,14 @@ class AdminMemberController extends Controller
             'data'             => $this->present($member->fresh(), $sent['email']),
             'email_sent'       => $sent['email'],
             'telegram_invited' => $sent['telegram'],
+            'founder'          => $founder,
         ], 201);
     }
 
     public function update(Request $request, User $member): JsonResponse
     {
         abort_unless($member->is_admin, 404);
+        $this->guardFounderAccount($request->user(), $member);
 
         $data = $request->validate([
             'name'  => ['sometimes', 'required', 'string', 'max:120'],
@@ -85,6 +98,9 @@ class AdminMemberController extends Controller
             throw ValidationException::withMessages([
                 'role' => ['Vous ne pouvez pas changer votre propre rôle.'],
             ]);
+        }
+        if (isset($data['role'])) {
+            $this->guardFounderRole($request->user(), $data['role']);
         }
 
         $oldEmail = $member->email;
@@ -101,6 +117,7 @@ class AdminMemberController extends Controller
     public function destroy(Request $request, User $member): JsonResponse
     {
         abort_unless($member->is_admin, 404);
+        $this->guardFounderAccount($request->user(), $member);
 
         if ($member->is($request->user())) {
             throw ValidationException::withMessages([
@@ -122,6 +139,7 @@ class AdminMemberController extends Controller
     public function temporaryPassword(Request $request, User $member): JsonResponse
     {
         abort_unless($member->is_admin, 404);
+        $this->guardFounderAccount($request->user(), $member);
 
         if ($member->is($request->user())) {
             throw ValidationException::withMessages([
@@ -152,6 +170,7 @@ class AdminMemberController extends Controller
     public function invite(Request $request, User $member): JsonResponse
     {
         abort_unless($member->is_admin, 404);
+        $this->guardFounderAccount($request->user(), $member);
 
         $sent = $this->sendAccess($member, $request->user());
         if (! $sent['email']) {
@@ -165,6 +184,24 @@ class AdminMemberController extends Controller
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** Only a founder hands out the founder role. */
+    private function guardFounderRole(User $by, string $role): void
+    {
+        if ($role === 'fondateur' && ! $by->isFounder()) {
+            throw ValidationException::withMessages([
+                'role' => ['Seul le fondateur peut attribuer le rôle Fondateur.'],
+            ]);
+        }
+    }
+
+    /** A founder's account is managed by a founder only. */
+    private function guardFounderAccount(User $by, User $member): void
+    {
+        if ($member->isFounder() && ! $by->isFounder()) {
+            abort(response()->json(['message' => 'Seul le fondateur peut modifier le compte d\'un fondateur.'], 403));
+        }
+    }
 
     /**
      * Access email: link to choose a password, and the personal Telegram
@@ -194,11 +231,19 @@ class AdminMemberController extends Controller
             "{$by->name} vous a ouvert un accès à l'espace agence Rene Football (rôle : {$role}).",
             '',
             "Identifiant : {$member->email}",
-            "Mot de passe : le mot de passe provisoire que {$by->name} vous a communiqué.",
-            '',
-            'Pour votre sécurité, choisissez dès maintenant votre propre mot de passe avec ce lien :',
-            $link,
-            "Ce lien est valable {$hours} heures et ne sert qu'une fois. Si vous vous connectez d'abord avec le mot de passe provisoire, il vous sera demandé de le remplacer.",
+            ...($member->isFounder() ? [
+                // Founder: no temporary password exists, the link is the only way in.
+                '',
+                'Choisissez votre mot de passe avec ce lien :',
+                $link,
+                "Ce lien est valable {$hours} heures et ne sert qu'une fois. Vous seul connaîtrez ce mot de passe.",
+            ] : [
+                "Mot de passe : le mot de passe provisoire que {$by->name} vous a communiqué.",
+                '',
+                'Pour votre sécurité, choisissez dès maintenant votre propre mot de passe avec ce lien :',
+                $link,
+                "Ce lien est valable {$hours} heures et ne sert qu'une fois. Si vous vous connectez d'abord avec le mot de passe provisoire, il vous sera demandé de le remplacer.",
+            ]),
             '',
             "Connexion : {$base}/admin/login",
         ];

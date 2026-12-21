@@ -105,8 +105,9 @@ class AdminAnalyticsController extends Controller
         $rows = $this->grouped($query->where('resource_type', 'player'), 'slug');
         $players = Player::query()->whereIn('slug', $rows->pluck('slug'))->get(['id', 'slug', 'name', 'club', 'photo_url'])->keyBy('slug');
 
-        // Contact requests (club / media wizard) that named a player, over the period.
-        $contacts = ContactSubmission::query()
+        // Contact requests (club / media wizard) that named a player, over the
+        // period. Contact messages are confidential: counted for the founder only.
+        $contacts = ! request()->user()?->canReadMessages() ? collect() : ContactSubmission::query()
             ->where('created_at', '>=', $from)
             ->whereIn('reason', ['club', 'medias'])
             ->get(['payload'])
