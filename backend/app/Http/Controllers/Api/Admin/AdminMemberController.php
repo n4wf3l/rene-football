@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -22,8 +23,8 @@ use Throwable;
  * A new member always gets a temporary password typed by the superadmin and
  * handed over by them (to replace at the first login), plus an access email:
  * a one-time link (72 h, 'invitations' broker) to choose their own password
- * on /admin/reinitialiser, and a personal one-person invitation link to the
- * agency Telegram channel. The list shows whether each member has chosen
+ * on /admin/reinitialiser, and a personal link to the agency Telegram bot
+ * (pressing Start subscribes them to the alerts, as in the DKFC project). The list shows whether each member has chosen
  * their password and joined the channel (TelegramWebhookController).
  * A superadmin can also set a new temporary password for a member who lost
  * theirs, or send the access email again. Founder accounts are out of a
@@ -254,9 +255,9 @@ class AdminMemberController extends Controller
         if ($telegramLink) {
             array_push($lines,
                 '',
-                'Canal Telegram de l\'agence : rejoignez-le avec votre lien personnel (une seule utilisation) :',
+                'Alertes Telegram de l\'agence : ouvrez ce lien personnel, puis appuyez sur « Démarrer » dans Telegram :',
                 $telegramLink,
-                'Le canal reçoit les alertes de l\'agence : demandes, questionnaires, connexions au back-office.',
+                'Vous recevrez ainsi les alertes de l\'agence (demandes, questionnaires, connexions au back-office). Ce lien ne sert qu\'une fois.',
             );
         }
         array_push($lines, '', 'Rene Football');
@@ -277,22 +278,22 @@ class AdminMemberController extends Controller
         return ['email' => $email, 'error' => $error, 'telegram' => $telegramLink !== null || $inChannel];
     }
 
-    /** New personal Telegram link (the previous one is revoked), or null if already in the channel / unavailable. */
+    /**
+     * New personal link to the bot (the previous one stops working), or null
+     * if the member already linked the bot or Telegram isn't configured.
+     */
     private function telegramInvitation(User $member): ?string
     {
         if ($member->telegram_joined_at && ! $member->telegram_left_at) {
             return null;
         }
-        $telegram = app(TelegramNotifier::class);
-        $link = $telegram->createInviteLink("Membre #{$member->id} · {$member->name}");
+        $token = Str::random(32);
+        $link = app(TelegramNotifier::class)->startLink($token);
         if ($link === null) {
             return null;
         }
-        if ($member->telegram_invite_link) {
-            $telegram->revokeInviteLink($member->telegram_invite_link);
-        }
         $member->forceFill([
-            'telegram_invite_link' => $link,
+            'telegram_start_token' => $token,
             'telegram_invited_at'  => now(),
         ])->save();
 
