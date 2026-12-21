@@ -303,7 +303,8 @@ const MegaPanel = memo(function MegaPanel({ open, onClose, onMouseEnter, onMouse
 /* ---- Header - floating glass capsule, smart hide-on-scroll-down. ---- */
 function Header() {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
+  // `?open=1` opens the mobile menu on load (admin « Menus mobiles » viewer).
+  const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('open') === '1')
   const [hidden, setHidden] = useState(false)
   const [atTop, setAtTop] = useState(true)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -381,7 +382,12 @@ function Header() {
   const close = () => setOpen(false)
   const menuVariant = useMobileMenuVariant()
   /* The menu closes itself on navigation (back button included). */
-  useEffect(() => { setOpen(false) }, [location.pathname])
+  const lastPath = useRef(location.pathname)
+  useEffect(() => {
+    if (lastPath.current === location.pathname) return
+    lastPath.current = location.pathname
+    setOpen(false)
+  }, [location.pathname])
 
   return (
     <>

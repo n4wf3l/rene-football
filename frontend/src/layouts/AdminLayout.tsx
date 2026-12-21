@@ -12,6 +12,7 @@ import {
   Eye,
   Gear,
   Globe,
+  DeviceMobile,
   Handshake,
   HandHeart,
   House,
@@ -69,6 +70,7 @@ const NAV: Record<AdminSpace, AdminNavGroup[]> = {
       { to: '/admin/presentations', label: 'Présentations', icon: FilePdf },
       { to: '/admin/equipe',        label: 'Équipe',        icon: UsersThree },
       { to: '/admin/partenaires',   label: 'Partenaires',   icon: Handshake },
+      { to: '/admin/menus-mobiles', label: 'Menus mobiles', icon: DeviceMobile },
     ] },
     { title: 'Agence', items: [
       { to: '/admin/contact',  label: 'Contact',  icon: EnvelopeSimple, badgeKey: 'contact', need: 'messages' },

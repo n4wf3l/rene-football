@@ -185,7 +185,7 @@ function Reveal({ onClose, items, isAdmin, adminLabel }: Omit<MobileMenuProps, '
   return (
     <motion.div
       key="menu-reveal"
-      className="fixed inset-0 z-50 flex flex-col bg-[#060912] text-stone-50 md:hidden overflow-hidden"
+      className="fixed inset-0 z-[95] flex flex-col bg-[#060912] text-stone-50 md:hidden overflow-hidden"
       initial={reduce ? { opacity: 0 } : { clipPath: `circle(0% ${origin})` }}
       animate={reduce ? { opacity: 1 } : { clipPath: `circle(150% ${origin})` }}
       exit={reduce ? { opacity: 0 } : { clipPath: `circle(0% ${origin})`, transition: { duration: 0.5, ease: [0.7, 0, 0.84, 0], delay: 0.15 } }}
@@ -264,7 +264,7 @@ function Curtains({ onClose, items, isAdmin, adminLabel }: Omit<MobileMenuProps,
   const highlight = touched ?? active
 
   return (
-    <motion.div key="menu-curtains" className="fixed inset-0 z-50 md:hidden text-stone-50" initial="closed" animate="open" exit="closed">
+    <motion.div key="menu-curtains" className="fixed inset-0 z-[95] md:hidden text-stone-50" initial="closed" animate="open" exit="closed">
       {CURTAINS.map((bg, i) => (
         <motion.div
           key={bg}
@@ -418,7 +418,7 @@ function Wheel({ onClose, items, isAdmin, adminLabel }: Omit<MobileMenuProps, 'o
   return (
     <motion.div
       key="menu-wheel"
-      className="fixed inset-0 z-50 flex flex-col bg-[#04060c] text-stone-50 md:hidden overflow-hidden"
+      className="fixed inset-0 z-[95] flex flex-col bg-[#04060c] text-stone-50 md:hidden overflow-hidden"
       initial={{ opacity: 0, scale: 1.06 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.25 } }}

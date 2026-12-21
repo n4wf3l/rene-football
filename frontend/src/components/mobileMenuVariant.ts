@@ -8,6 +8,8 @@ const STORAGE_KEY = 'rf_menu_variant'
 export function useMobileMenuVariant(): MobileMenuVariant {
   const location = useLocation()
   const [variant, setVariant] = useState<MobileMenuVariant>(() => {
+    const asked = Number(new URLSearchParams(location.search).get('menu'))
+    if (asked === 1 || asked === 2 || asked === 3) return asked
     try {
       const v = Number(localStorage.getItem(STORAGE_KEY))
       return v === 2 || v === 3 ? v : 1
