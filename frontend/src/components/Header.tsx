@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next'
 import ThemeToggle from '../theme/ThemeToggle'
 import LanguageSwitcher from './LanguageSwitcher'
 import BrandLogo from './BrandLogo'
+import MobileMenu from './MobileMenu'
+import { useMobileMenuVariant } from './mobileMenuVariant'
 import { useAuth } from '../auth/AuthContext'
 import { useHasDarkHero } from '../hooks/useDarkHero'
 import { usePublicPlayers, pickShowcase } from '../lib/usePublicPlayers'
@@ -301,7 +303,8 @@ const MegaPanel = memo(function MegaPanel({ open, onClose, onMouseEnter, onMouse
 /* ---- Header - floating glass capsule, smart hide-on-scroll-down. ---- */
 function Header() {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
+  // `?open=1` opens the mobile menu on load (admin « Menus mobiles » viewer).
+  const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('open') === '1')
   const [hidden, setHidden] = useState(false)
   const [atTop, setAtTop] = useState(true)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -377,6 +380,14 @@ function Header() {
   useEffect(() => { setMegaOpen(false) }, [location.pathname])
 
   const close = () => setOpen(false)
+  const menuVariant = useMobileMenuVariant()
+  /* The menu closes itself on navigation (back button included). */
+  const lastPath = useRef(location.pathname)
+  useEffect(() => {
+    if (lastPath.current === location.pathname) return
+    lastPath.current = location.pathname
+    setOpen(false)
+  }, [location.pathname])
 
   return (
     <>
@@ -560,89 +571,15 @@ function Header() {
         </nav>
       </motion.div>
 
-      {/* Mobile drawer - anchored just below the floating capsule. */}
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              key="drawer-scrim"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-30 bg-zinc-950/60 backdrop-blur-sm md:hidden"
-              onClick={close}
-              aria-hidden="true"
-            />
-            <motion.nav
-              key="drawer"
-              initial={{ opacity: 0, y: -8, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0,  scale: 1 }}
-              exit={{    opacity: 0, y: -8, scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 240, damping: 26 }}
-              className="fixed top-[4.5rem] left-3 right-3 z-40 rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-stone-50/10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] md:hidden"
-              style={{ transformOrigin: 'top center' }}
-            >
-              <ul className="px-3 py-3 flex flex-col">
-                {navItems.map((item) => (
-                  <li key={item.to}>
-                    <NavLink
-                      to={item.to}
-                      end={item.end}
-                      onClick={close}
-                      className={({ isActive }) =>
-                        `flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium transition-colors ${
-                          isActive
-                            ? 'text-turf-300 bg-turf-800/20'
-                            : 'text-stone-200 hover:text-stone-50 hover:bg-stone-50/5'
-                        }`
-                      }
-                    >
-                      {t(item.labelKey)}
-                    </NavLink>
-                  </li>
-                ))}
-                {/* Contact is a CTA on desktop but keeps a plain drawer entry
-                   on mobile so nothing gets lost in the smaller viewport. */}
-                <li>
-                  <NavLink
-                    to="/contact"
-                    onClick={close}
-                    className={({ isActive }) =>
-                      `flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium transition-colors ${
-                        isActive
-                          ? 'text-turf-300 bg-turf-800/20'
-                          : 'text-stone-200 hover:text-stone-50 hover:bg-stone-50/5'
-                      }`
-                    }
-                  >
-                    {t('nav.contact')}
-                  </NavLink>
-                </li>
-              </ul>
-              <div className="border-t border-stone-50/10 px-3 py-3 space-y-3">
-                <LanguageSwitcher variant="full" />
-              </div>
-              <div className="border-t border-stone-50/10 px-3 py-3 flex items-center justify-between">
-                <Link
-                  to={isAdmin ? '/admin' : '/admin/login'}
-                  onClick={close}
-                  className={`inline-flex items-center gap-2 text-xs transition ${
-                    isAdmin
-                      ? 'text-turf-300 hover:text-turf-200'
-                      : 'text-stone-400 hover:text-stone-100'
-                  }`}
-                >
-                  {isAdmin ? <Gauge size={13} weight="regular" /> : <Lock size={13} weight="regular" />}
-                  {adminLabel}
-                </Link>
-                <span className="text-[0.65rem] text-stone-500 font-mono uppercase tracking-wider">
-                  Rene Football
-                </span>
-              </div>
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Mobile menu - full screen, three motion concepts (?menu=1|2|3). */}
+      <MobileMenu
+        open={open}
+        variant={menuVariant}
+        onClose={close}
+        items={navItems.map((item) => ({ to: item.to, end: item.end, label: t(item.labelKey) }))}
+        isAdmin={isAdmin}
+        adminLabel={adminLabel}
+      />
     </>
   )
 }

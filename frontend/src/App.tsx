@@ -50,6 +50,7 @@ const AdminPresentationEdit = lazy(() => import('./pages/admin/AdminPresentation
 const AdminAnnouncement = lazy(() => import('./pages/admin/AdminAnnouncement'))
 const AdminContact          = lazy(() => import('./pages/admin/AdminContact'))
 const AdminSettings         = lazy(() => import('./pages/admin/AdminSettings'))
+const AdminMenuPreview      = lazy(() => import('./pages/admin/AdminMenuPreview'))
 const AdminPartners         = lazy(() => import('./pages/admin/AdminPartners'))
 const AdminFrequentation    = lazy(() => import('./pages/admin/AdminFrequentation'))
 const AdminMembers          = lazy(() => import('./pages/admin/AdminMembers'))
@@ -126,6 +127,7 @@ function App() {
                 <Route path="presentations/:id/edit" element={<AdminPresentationEdit />} />
                 <Route path="contact" element={<RequirePermission need="messages"><AdminContact /></RequirePermission>} />
                 <Route path="reglages" element={<AdminSettings />} />
+                <Route path="menus-mobiles" element={<AdminMenuPreview />} />
                 <Route path="partenaires" element={<AdminPartners />} />
                 <Route path="membres" element={<RequirePermission need="members"><AdminMembers /></RequirePermission>} />
                 <Route path="*" element={<Navigate to="/admin" replace />} />
