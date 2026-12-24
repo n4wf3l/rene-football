@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -12,6 +12,7 @@ import Seo from '../components/Seo'
 import { useTranslation } from 'react-i18next'
 import AnimatedNumber from '../components/AnimatedNumber'
 import Skeleton from '../components/Skeleton'
+import CarouselControls from '../components/CarouselControls'
 import { playerImage } from '../lib/playerImage'
 import type { Player, PositionFilter, AgeFilter } from '../types/player'
 import { hasFreshMatchCount, positionCoversCategory, sameLabel } from '../lib/playerDisplay'
@@ -27,6 +28,14 @@ function matchesAge(player: Player, key: AgeFilter): boolean {
   if (key === '27+')   return player.age >= 27
   return true
 }
+
+/* Phones: one row to swipe (native scroll, so iOS momentum and snapping), the
+   next card peeking in. From `sm` up: the usual grid. */
+const LIST_CLASS =
+  'flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain -mx-4 px-[9vw] pb-6 ' +
+  '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden ' +
+  'sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4'
+const SLIDE_CLASS = 'w-[82vw] shrink-0 snap-center snap-always sm:w-auto'
 
 /* Variants used by each card. The parent <motion.ul> drives the stagger
    (see GRID_VARIANTS below) - cards don't define their own initial/animate
@@ -82,7 +91,7 @@ function PlayerCard({ player }: PlayerCardProps) {
       layoutId={`player-${player.slug}`}
       variants={CARD_VARIANTS}
       exit="exit"
-      className="group relative overflow-hidden rounded-3xl bg-white border border-stone-200/80 hover:border-zinc-300 shadow-diffusion transition-colors duration-300 ease-premium dark:bg-zinc-900 dark:border-stone-50/10 dark:hover:border-stone-50/20"
+      className={`${SLIDE_CLASS} group relative overflow-hidden rounded-3xl bg-white border border-stone-200/80 hover:border-zinc-300 shadow-diffusion transition-colors duration-300 ease-premium dark:bg-zinc-900 dark:border-stone-50/10 dark:hover:border-stone-50/20`}
     >
       <Link to={`/joueurs/${player.slug}`} className="absolute inset-0 z-10" aria-label={`Voir ${player.name}`} />
 
@@ -185,6 +194,7 @@ function PlayersPage() {
   const [position, setPosition] = useState<PositionFilter>('Tous')
   const [age, setAge] = useState<AgeFilter>('Tous')
   const [query, setQuery] = useState('')
+  const listRef = useRef<HTMLUListElement | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -204,6 +214,9 @@ function PlayersPage() {
       return true
     })
   }, [players, position, age, query])
+
+  // New filter, new row: start again from its first player.
+  useEffect(() => { listRef.current?.scrollTo({ left: 0 }) }, [position, age, query])
 
   const reset = () => { setPosition('Tous'); setAge('Tous'); setQuery('') }
   const clubsCount = useMemo(() => new Set(players.map((p) => p.club).filter(Boolean)).size, [players])
@@ -250,7 +263,8 @@ function PlayersPage() {
         </div>
       </section>
 
-      <section className="sticky nav-sticky z-30 bg-stone-50/90 dark:bg-zinc-950/85 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-50/10">
+      {/* Not sticky on phones: the filters would hide half of the card being swiped. */}
+      <section className="relative sm:sticky nav-sticky z-30 bg-stone-50/90 dark:bg-zinc-950/85 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-50/10">
         <div className="container-page py-4 lg:py-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">
           <div className="flex flex-wrap items-center gap-2">
             {POSITION_FILTERS.map((p) => {
@@ -340,11 +354,11 @@ function PlayersPage() {
           </div>
 
           {loading ? (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6">
+            <ul className={LIST_CLASS}>
               {Array.from({ length: 8 }).map((_, i) => (
                 <li
                   key={i}
-                  className="rounded-3xl bg-white border border-stone-200/80 dark:bg-zinc-900 dark:border-stone-50/10 overflow-hidden"
+                  className={`${SLIDE_CLASS} rounded-3xl bg-white border border-stone-200/80 dark:bg-zinc-900 dark:border-stone-50/10 overflow-hidden`}
                 >
                   <Skeleton className="aspect-[3/4] w-full" rounded="sm" />
                   <div className="p-5 space-y-3">
@@ -362,12 +376,15 @@ function PlayersPage() {
               ))}
             </ul>
           ) : (
+            <>
             <motion.ul
+              ref={listRef}
               layout
+              layoutScroll
               initial="hidden"
               animate="show"
               variants={GRID_VARIANTS}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6"
+              className={LIST_CLASS}
             >
               <AnimatePresence mode="popLayout">
                 {filtered.length === 0 ? (
@@ -377,6 +394,8 @@ function PlayersPage() {
                 )}
               </AnimatePresence>
             </motion.ul>
+            <CarouselControls listRef={listRef} count={filtered.length} className="sm:hidden" />
+            </>
           )}
         </div>
       </section>

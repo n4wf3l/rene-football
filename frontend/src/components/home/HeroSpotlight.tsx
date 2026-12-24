@@ -4,8 +4,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import ScrambleText from './ScrambleText'
+import SwipeTrack from '../SwipeTrack'
 import { useArrowKeys } from './hero/HeroParts'
 import { playerImage } from '../../lib/playerImage'
+import { useMediaQuery } from '../../lib/useMediaQuery'
+import { useSwipePager } from '../../lib/useSwipePager'
 import type { Player } from '../../types/player'
 
 const ROTATE_MS = 6500
@@ -27,26 +30,29 @@ function pad(n: number): string {
  * Hero player card. Cycles through the represented players that have a real
  * photo: the portrait wipes in from the bottom, the name settles like a
  * transfer board. Pauses on hover / focus; manual prev / next always works.
+ * On phones and tablets the card is swiped left / right.
  */
 function HeroSpotlight({ players }: HeroSpotlightProps) {
   const { t } = useTranslation()
   const reduce = useReducedMotion()
-  const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   // Portraits that finished loading: the wipe only starts once the image is
   // there, so the card never reveals an empty frame.
   const [loaded, setLoaded] = useState<Record<string, true>>({})
   const count = players.length
+  const pager = useSwipePager(count)
+  const { index, step: go } = pager
+  const swipe = useMediaQuery('(max-width: 1023px)')
   const current = count > 0 ? players[index % count] : null
   const ready = current ? loaded[current.slug] === true : false
-  const autoplay = count > 1 && !paused && !reduce
+  const autoplay = count > 1 && !paused && !pager.dragging && !reduce
   const markLoaded = (slug: string) => setLoaded((l) => (l[slug] ? l : { ...l, [slug]: true }))
 
   useEffect(() => {
     if (!autoplay) return
-    const id = setTimeout(() => setIndex((i) => (i + 1) % count), ROTATE_MS)
+    const id = setTimeout(() => go(1), ROTATE_MS)
     return () => clearTimeout(id)
-  }, [autoplay, index, count])
+  }, [autoplay, index, go])
 
   // Warm the next portrait so the wipe never reveals a half-loaded image.
   useEffect(() => {
@@ -55,20 +61,24 @@ function HeroSpotlight({ players }: HeroSpotlightProps) {
     next.src = playerImage(players[(index + 1) % count])
   }, [index, count, players])
 
-  const go = (delta: number) => setIndex((i) => (i + delta + count) % count)
   useArrowKeys(go, count > 1)
 
   return (
     <div
       className="relative w-full max-w-[460px] lg:ml-auto"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      // Mouse only: a tap also fires mouseenter and would stop the rotation for good.
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPaused(true) }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setPaused(false) }}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div
+      <motion.div
+        ref={pager.stageRef}
         className="relative aspect-[4/5] w-full overflow-hidden"
+        {...(swipe ? pager.panHandlers : {})}
         style={{
+          // The page still scrolls up and down under the finger.
+          touchAction: swipe ? 'pan-y pinch-zoom' : undefined,
           clipPath: CARD_CLIP,
           maxHeight: 'min(68dvh, 580px)',
           background: `linear-gradient(180deg, ${CARD_BG_TOP} 0%, ${CARD_BG} 100%)`,
@@ -92,29 +102,47 @@ function HeroSpotlight({ players }: HeroSpotlightProps) {
             className="absolute left-1/2 top-[42%] w-28 -translate-x-1/2 -translate-y-1/2 opacity-[0.15]"
           />
         )}
-        <AnimatePresence initial={false}>
-          {current && (
-          <motion.img
-            key={current.slug}
-            src={playerImage(current)}
-            alt=""
-            loading="eager"
-            decoding="async"
-            fetchPriority={index === 0 ? 'high' : 'auto'}
-            onLoad={() => markLoaded(current.slug)}
-            onError={() => markLoaded(current.slug)}
-            className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
-            initial={reduce ? { opacity: 0 } : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.08 }}
-            animate={
-              !ready
-                ? (reduce ? { opacity: 0 } : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.08 })
-                : (reduce ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)', scale: 1 })
-            }
-            exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.55 } }}
-            transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-          />
-          )}
-        </AnimatePresence>
+        {swipe && count > 0 ? (
+          <SwipeTrack pager={pager} count={count}>
+            {(i, isCurrent) => (
+              <img
+                src={playerImage(players[i])}
+                alt=""
+                draggable={false}
+                loading="eager"
+                decoding="async"
+                fetchPriority={isCurrent ? 'high' : 'low'}
+                onLoad={() => markLoaded(players[i].slug)}
+                onError={() => markLoaded(players[i].slug)}
+                className="pointer-events-none h-full w-full select-none object-cover object-[50%_18%]"
+              />
+            )}
+          </SwipeTrack>
+        ) : (
+          <AnimatePresence initial={false}>
+            {current && (
+            <motion.img
+              key={current.slug}
+              src={playerImage(current)}
+              alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              onLoad={() => markLoaded(current.slug)}
+              onError={() => markLoaded(current.slug)}
+              className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
+              initial={reduce ? { opacity: 0 } : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.08 }}
+              animate={
+                !ready
+                  ? (reduce ? { opacity: 0 } : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.08 })
+                  : (reduce ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)', scale: 1 })
+              }
+              exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.55 } }}
+              transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+            />
+            )}
+          </AnimatePresence>
+        )}
 
         <div
           aria-hidden="true"
@@ -125,6 +153,7 @@ function HeroSpotlight({ players }: HeroSpotlightProps) {
         {current && (
           <Link
             to={`/joueurs/${current.slug}`}
+            draggable={false}
             className="group absolute inset-x-0 bottom-0 p-6 lg:p-7 flex items-end justify-between gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-turf-700/60"
           >
             <span className="min-w-0">
@@ -145,7 +174,7 @@ function HeroSpotlight({ players }: HeroSpotlightProps) {
             </span>
           </Link>
         )}
-      </div>
+      </motion.div>
 
       {count > 1 && (
         <div className="mt-4 flex items-center gap-4">
