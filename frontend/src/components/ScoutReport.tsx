@@ -158,18 +158,18 @@ const ComparisonsRow = memo(function ComparisonsRow({ items }: { items: PlayerCo
 
 const StrengthsRow = memo(function StrengthsRow({ items }: { items: PlayerStrength[] }) {
   return (
-    <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <ul className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3">
       {items.map((s) => {
         const Icon = STRENGTH_ICONS[s.key] ?? Sparkle
         return (
           <li
             key={s.key}
-            className="flex items-center gap-3 rounded-2xl border border-stone-200/80 dark:border-stone-50/10 bg-white dark:bg-zinc-900/40 px-4 py-3"
+            className="flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-stone-200/80 dark:border-stone-50/10 bg-white dark:bg-zinc-900/40 px-3 sm:px-4 py-3"
           >
             <span className="grid place-items-center w-9 h-9 rounded-lg bg-turf-50 text-turf-800 border border-turf-100 dark:bg-turf-800/30 dark:text-turf-200 dark:border-turf-300/20 shrink-0">
               <Icon size={16} weight="regular" />
             </span>
-            <span className="font-medium text-sm text-zinc-950 dark:text-stone-50 leading-tight">
+            <span className="min-w-0 break-words font-medium text-sm text-zinc-950 dark:text-stone-50 leading-tight">
               {s.label}
             </span>
           </li>

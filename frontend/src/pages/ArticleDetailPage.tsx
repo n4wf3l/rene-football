@@ -198,7 +198,7 @@ export default function ArticleDetailPage() {
   if (loading) {
     return (
       <div className="bg-stone-50 dark:bg-zinc-950 min-h-[100dvh]">
-        <div className="container-page pt-12 pb-16 space-y-6">
+        <div className="container-page pt-20 lg:pt-28 pb-16 space-y-6">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-12 w-3/4" />
           <Skeleton className="h-4 w-1/2" />
@@ -250,7 +250,7 @@ export default function ArticleDetailPage() {
       {/* Hero with cover */}
       <section className="relative overflow-hidden text-stone-100">
         <MeshGradient intensity="subtle" />
-        <div className="container-page pt-10 lg:pt-14 pb-8">
+        <div className="container-page pt-20 lg:pt-28 pb-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/actualites"

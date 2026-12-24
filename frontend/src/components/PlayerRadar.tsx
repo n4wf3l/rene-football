@@ -104,6 +104,8 @@ export default function PlayerRadar({
   const center = size / 2
   const maxR = size * 0.36
   const labelR = size * 0.46
+  // Room on each side for the axis names, which start outside the polygon.
+  const labelPad = 60
 
   // Concentric grid (4 levels) for readability.
   const gridLevels = [0.25, 0.5, 0.75, 1]
@@ -146,9 +148,10 @@ export default function PlayerRadar({
   return (
     <div className="flex flex-col items-center gap-4">
       <svg
-        width={size}
+        width={size + labelPad * 2}
         height={size}
-        viewBox={`0 0 ${size} ${size}`}
+        viewBox={`${-labelPad} 0 ${size + labelPad * 2} ${size}`}
+        className="h-auto max-w-full"
         role="img"
         aria-label={t('playerRadar.aria')}
       >
