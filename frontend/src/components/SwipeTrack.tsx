@@ -11,6 +11,8 @@ interface SwipeTrackProps {
 
 /** Slides of a useSwipePager: the current one and its two neighbours. */
 export default function SwipeTrack({ pager, count, children }: SwipeTrackProps) {
+  // The page can render before its players have arrived.
+  if (count === 0) return null
   const offsets = count > 1 ? [-1, 0, 1] : [0]
   return (
     <motion.div className="absolute inset-0 will-change-transform" style={{ x: pager.x }}>
