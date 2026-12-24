@@ -45,7 +45,7 @@ export default function LegalLayout({ titleKey, updatedAt, intro, summaryKey, ch
     ? (t(`${summaryKey}.bullets`, { returnObjects: true, defaultValue: [], ...interpolation }) as string[])
     : []
   return (
-    <section className="bg-stone-50 dark:bg-zinc-950 py-16 lg:py-24">
+    <section className="bg-stone-50 dark:bg-zinc-950 pt-20 pb-16 lg:py-24">
       <div className="container-page grid lg:grid-cols-12 gap-10 items-start">
         <aside className="lg:col-span-3 lg:sticky lg:top-24">
           <div className="text-[0.62rem] uppercase tracking-[0.28em] font-mono text-turf-700 dark:text-turf-300 mb-3">

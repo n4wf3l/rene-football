@@ -32,7 +32,7 @@ import Seo from '../components/Seo'
 import AnimatedNumber from '../components/AnimatedNumber'
 import Pitch from '../components/Pitch'
 import ScoutReport from '../components/ScoutReport'
-import PlayerRadar from '../components/PlayerRadar'
+import PlayerRadar, { defaultRadarAxesFor } from '../components/PlayerRadar'
 import PercentileBars from '../components/PercentileBars'
 import AppearancesTable from '../components/AppearancesTable'
 import ClipsGalleryPublic from '../components/ClipsGalleryPublic'
@@ -290,6 +290,13 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
     || (player.scout_quote?.trim().length ?? 0) > 0
     || (player.potential_rating ?? 0) > 0
 
+  // Same rule for the charts of the scout section: without stats they would
+  // rank the player last everywhere. A radar needs 3 values to draw a shape.
+  const hasValue = (key: string) => Number(player[key as keyof Player] ?? 0) > 0
+  const showRadar = defaultRadarAxesFor(player.category).filter((axis) => hasValue(axis.key)).length >= 3
+  const percentileMetrics = percentileMetricsFor(player.category, isKeeper, t).filter((m) => hasValue(m.key))
+  const showPercentiles = !!percentiles && percentileMetrics.length > 0
+
   const vis = {
     identite:   true, // identity is always shown - individual fields filter themselves below
     scout:      hasScoutProfile,
@@ -380,7 +387,7 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
       <section className="relative overflow-hidden text-stone-100">
         <MeshGradient intensity="subtle" />
 
-        <div className="container-page pt-8 pb-16 lg:pt-10 lg:pb-24">
+        <div className="container-page pt-20 pb-16 lg:pt-28 lg:pb-24">
           <div className="mb-10">
             <Link
               to="/joueurs"
@@ -624,7 +631,9 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
           />
 
           {/* Radar empreinte + percentiles vs catégorie */}
-          <div className="mt-12 lg:mt-16 grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {(showRadar || showPercentiles) && (
+          <div className="mt-12 lg:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            {showRadar && (
             <div className="lg:col-span-5 rounded-3xl border border-stone-200/80 dark:border-stone-50/10 bg-stone-50/60 dark:bg-zinc-900/40 p-6 lg:p-8 flex flex-col">
               <div className="font-mono uppercase tracking-[0.18em] text-[0.65rem] text-zinc-500 dark:text-stone-400 mb-2">
                 {t('playerProfile.scout.footprint.eyebrow')}
@@ -639,7 +648,9 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
                 <PlayerRadar players={[player]} size={300} showLegend={false} />
               </div>
             </div>
+            )}
 
+            {showPercentiles && (
             <div className="lg:col-span-7 rounded-3xl border border-stone-200/80 dark:border-stone-50/10 bg-white dark:bg-zinc-900/40 p-6 lg:p-8">
               <div className="font-mono uppercase tracking-[0.18em] text-[0.65rem] text-zinc-500 dark:text-stone-400 mb-2">
                 {t('playerProfile.scout.percentiles.eyebrow')}
@@ -655,10 +666,12 @@ function PlayerDetail({ player, percentiles, peersCount, appearances = [], clips
               <PercentileBars
                 percentiles={percentiles}
                 populationSize={peersCount}
-                metrics={percentileMetricsFor(player.category, player.category === 'Gardien', t)}
+                metrics={percentileMetrics}
               />
             </div>
+            )}
           </div>
+          )}
         </div>
       </section>
       )}

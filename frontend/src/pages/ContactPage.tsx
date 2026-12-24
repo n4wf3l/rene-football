@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -116,7 +116,7 @@ function FieldLabel({ htmlFor, children, optional }: { htmlFor: string; children
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
-  return <p className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">{message}</p>
+  return <p data-field-error className="mt-1.5 text-xs text-rose-700 dark:text-rose-400">{message}</p>
 }
 
 /* -------------------------------------------------------------------------- */
@@ -858,6 +858,9 @@ const STEP_LABEL_KEYS: Record<number, 'contact.steps.profile' | 'contact.steps.d
   3: 'contact.steps.coordinates',
 }
 
+/** Time for the previous step to leave before the next one is drawn. */
+const STEP_SWAP_MS = 320
+
 function ContactPage() {
   const { t } = useTranslation()
   useDarkHero()
@@ -878,6 +881,7 @@ function ContactPage() {
   const agencyPhone = settings.contact.phone ?? '+352 691 712 574'
   const agencyCity  = settings.contact.office_city ?? 'Luxembourg-Ville · Luxembourg'
   const agencyTelUri = `tel:${agencyPhone.replace(/[\s()-]/g, '')}`
+  const formRef = useRef<HTMLFormElement | null>(null)
   const roster = useMemo(() =>
     players.map((p) => ({ id: p.id, name: p.name, club: p.club, position: p.position })),
   [players])
@@ -933,6 +937,23 @@ function ContactPage() {
     }
   }
 
+  // The steps are taller than a phone screen: bring the visitor to what just
+  // changed, otherwise "Continuer" seems to do nothing.
+  const scrollTo = (el: Element | null | undefined, block: ScrollLogicalPosition) => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el?.scrollIntoView({ block, behavior: reduced ? 'auto' : 'smooth' })
+  }
+
+  /** Top of the form, unless it is already on screen. */
+  const showFormTop = () => {
+    if ((formRef.current?.getBoundingClientRect().top ?? 0) < 0) scrollTo(formRef.current, 'start')
+  }
+
+  /** First field to correct, once the messages are drawn. */
+  const showFirstError = (delay = 0) => {
+    window.setTimeout(() => scrollTo(formRef.current?.querySelector('[data-field-error]'), 'center'), delay)
+  }
+
   const validateStep2 = (): ContactErrors => {
     const e: ContactErrors = {}
     const p = form.payload
@@ -980,13 +1001,15 @@ function ContactPage() {
   const goNext = () => {
     if (step === 1) {
       setStep(2)
+      showFormTop()
       return
     }
     if (step === 2) {
       const e = validateStep2()
-      if (Object.keys(e).length) { setErrors(e); return }
+      if (Object.keys(e).length) { setErrors(e); showFirstError(); return }
       setErrors({})
       setStep(3)
+      showFormTop()
       return
     }
   }
@@ -994,6 +1017,7 @@ function ContactPage() {
   const goBack = () => {
     setErrors({})
     setStep((s) => Math.max(1, s - 1) as 1 | 2 | 3)
+    showFormTop()
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -1001,7 +1025,7 @@ function ContactPage() {
     if (step !== 3) { goNext(); return }
 
     const e = validateStep3()
-    if (Object.keys(e).length) { setErrors(e); return }
+    if (Object.keys(e).length) { setErrors(e); showFirstError(); return }
 
     setSubmitting(true)
     setStatus(null)
@@ -1041,13 +1065,14 @@ function ContactPage() {
           setErrors(serverErrors)
           // Bounce back to step 2 if any payload key errored, else stay on 3.
           if (Object.keys(serverErrors).some((k) => k.startsWith('payload.'))) setStep(2)
-        } else if (err.status === 429) {
-          setStatus('throttled')
+          showFirstError(STEP_SWAP_MS)
         } else {
-          setStatus('error')
+          setStatus(err.status === 429 ? 'throttled' : 'error')
+          showFormTop()
         }
       } else {
         setStatus('error')
+        showFormTop()
       }
     } finally {
       setSubmitting(false)
@@ -1080,27 +1105,13 @@ function ContactPage() {
       </section>
 
       <section className="bg-stone-50 dark:bg-zinc-950 py-14 lg:py-20">
-        <div className="container-page">
-          {/* Pre-launch soft notice : while the agency inbox is being
-              provisioned at Hostinger, submissions are still captured in
-              the admin dashboard but we want users to have a direct contact
-              fallback visible in case of urgency. Non-blocking. */}
-          <div className="mb-8 rounded-2xl border border-amber-200/70 bg-amber-50/70 dark:border-amber-400/20 dark:bg-amber-500/[0.08] p-4 text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
-            <div className="font-semibold mb-1">{t('contact.pendingTitle')}</div>
-            <div>
-              {t('contact.pendingBody')}{' '}
-              <a href={`mailto:${agencyEmail}`} className="underline underline-offset-2 font-medium">{agencyEmail}</a>{' '}
-              {t('contact.pendingOr')}{' '}
-              <a href={agencyTelUri} className="underline underline-offset-2 font-medium font-mono">{agencyPhone}</a>.
-            </div>
-          </div>
-        </div>
-        <div className="container-page grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* WIZARD */}
           <form
+            ref={formRef}
             noValidate
             onSubmit={handleSubmit}
-            className="lg:col-span-7 rounded-3xl bg-white border border-stone-200/80 dark:bg-zinc-900 dark:border-stone-50/10 p-4 sm:p-8 lg:p-10 shadow-diffusion"
+            className="scroll-mt-20 lg:col-span-7 rounded-3xl bg-white border border-stone-200/80 dark:bg-zinc-900 dark:border-stone-50/10 p-4 sm:p-8 lg:p-10 shadow-diffusion"
           >
             <ProgressBar step={step} reason={form.reason} />
 
@@ -1299,7 +1310,7 @@ function ProgressBar({ step, reason }: { step: 1 | 2 | 3; reason: ContactReason 
         return (
           <div key={n} className="flex items-center gap-2">
             <span
-              className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[0.6rem] font-semibold transition-colors ${
+              className={`inline-flex shrink-0 items-center justify-center w-5 h-5 rounded-full text-[0.6rem] font-semibold transition-colors ${
                 active
                   ? 'bg-zinc-950 text-stone-50 dark:bg-stone-50 dark:text-zinc-950'
                   : done
@@ -1309,7 +1320,8 @@ function ProgressBar({ step, reason }: { step: 1 | 2 | 3; reason: ContactReason 
             >
               {done ? '✓' : n}
             </span>
-            <span className={active ? 'text-zinc-900 dark:text-stone-100' : ''}>
+            {/* Phones: only the current step is spelled out, the row must fit. */}
+            <span className={active ? 'text-zinc-900 dark:text-stone-100' : 'sr-only sm:not-sr-only'}>
               {t(STEP_LABEL_KEYS[n])}
               {n === 1 && step >= 2 ? ` · ${labelForReason(reason, t)}` : ''}
             </span>

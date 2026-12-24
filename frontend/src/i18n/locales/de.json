@@ -673,9 +673,6 @@
     }
   },
   "contact": {
-    "pendingTitle": "Einrichtung der Agentur-E-Mail läuft",
-    "pendingBody": "Ihre Anfrage wird über dieses Formular sicher erfasst und innerhalb von 48 Werktagsstunden beantwortet. Für dringende Anliegen schreiben Sie bitte direkt an",
-    "pendingOr": "oder rufen Sie an",
     "seo": {
       "description": "Spieler, Eltern, Verein oder Medien: Kontaktieren Sie Rene Football. Fußball-Agentur mit Sitz in Luxemburg, FIFA-lizenzierter Agent seit 2010."
     },

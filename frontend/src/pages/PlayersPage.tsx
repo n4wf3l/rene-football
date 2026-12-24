@@ -264,7 +264,7 @@ function PlayersPage() {
       </section>
 
       {/* Not sticky on phones: the filters would hide half of the card being swiped. */}
-      <section className="relative sm:sticky nav-sticky z-30 bg-stone-50/90 dark:bg-zinc-950/85 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-50/10">
+      <section className="static sm:sticky nav-sticky z-30 bg-stone-50/90 dark:bg-zinc-950/85 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-50/10">
         <div className="container-page py-4 lg:py-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">
           <div className="flex flex-wrap items-center gap-2">
             {POSITION_FILTERS.map((p) => {

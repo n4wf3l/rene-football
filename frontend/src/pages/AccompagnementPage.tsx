@@ -489,7 +489,7 @@ export default function AccompagnementPage() {
       {/* Hero */}
       <section className="relative overflow-hidden text-stone-100">
         <MeshGradient intensity="medium" />
-        <div className="container-page grid items-center gap-10 pb-24 pt-12 lg:grid-cols-12 lg:gap-12 lg:pb-32 lg:pt-16">
+        <div className="container-page grid items-center gap-10 pb-24 pt-20 lg:grid-cols-12 lg:gap-12 lg:pb-32 lg:pt-28">
           <div className="lg:col-span-7">
           <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-turf-300">{t('support.hero.eyebrow')}</span>
           <h1 className="mt-3 max-w-[22ch] font-display text-4xl font-semibold leading-[1.05] tracking-tightest text-stone-50 lg:text-6xl">

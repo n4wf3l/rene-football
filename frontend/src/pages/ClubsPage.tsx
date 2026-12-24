@@ -45,7 +45,7 @@ export default function ClubsPage() {
       {/* Hero: the offer on the left, who we connect clubs with on the right. */}
       <section className="relative overflow-hidden text-stone-100">
         <MeshGradient intensity="medium" />
-        <div className="container-page grid items-center gap-10 pb-16 pt-12 lg:grid-cols-12 lg:gap-12 lg:pb-24 lg:pt-16">
+        <div className="container-page grid items-center gap-10 pb-16 pt-20 lg:grid-cols-12 lg:gap-12 lg:pb-24 lg:pt-28">
           <div className="lg:col-span-7">
             <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-turf-300">{t('clubs.hero.eyebrow')}</span>
             <h1 className="mt-3 max-w-[20ch] font-display text-4xl font-semibold leading-[1.05] tracking-tightest text-stone-50 lg:text-6xl">
