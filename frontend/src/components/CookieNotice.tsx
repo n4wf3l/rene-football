@@ -67,6 +67,7 @@ export default function CookieNotice() {
       {open && (
         <motion.aside
           role="region"
+          data-privacy-notice // LoadingBadge moves up while this is open
           aria-label={t('cookieNotice.regionAria')}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -80,12 +81,30 @@ export default function CookieNotice() {
             marginBottom: 'env(safe-area-inset-bottom)',
           }}
         >
-          <div className="relative rounded-2xl bg-zinc-950 text-stone-100 border border-stone-50/10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] p-5 pr-4">
+          {/* Phones: a slim bar, the page stays visible. Full text on /cookies. */}
+          <div className="flex items-center gap-3 rounded-2xl border border-stone-50/10 bg-zinc-950 py-2.5 pl-4 pr-2.5 text-stone-100 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] sm:hidden">
+            <div className="min-w-0 flex-1">
+              <div className="font-display text-sm font-semibold text-stone-50">{t('cookieNotice.title')}</div>
+              <p className="mt-0.5 text-xs leading-relaxed text-stone-400">
+                {t('cookieNotice.short')}{' '}
+                <Link to="/cookies" className="whitespace-nowrap text-turf-300 underline underline-offset-2">{t('cookieNotice.learnMoreCta')}</Link>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={ack}
+              className="min-h-[44px] shrink-0 rounded-xl bg-stone-50 px-4 text-sm font-semibold text-zinc-950 transition-colors active:bg-stone-200"
+            >
+              {t('cookieNotice.acceptCta')}
+            </button>
+          </div>
+
+          <div className="relative hidden rounded-2xl bg-zinc-950 text-stone-100 border border-stone-50/10 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] p-5 pr-4 sm:block">
             <button
               type="button"
               onClick={ack}
               aria-label={t('cookieNotice.closeAria')}
-              className="absolute top-2 right-2 grid place-items-center w-11 h-11 sm:w-8 sm:h-8 sm:top-3 sm:right-3 rounded-lg text-stone-400 hover:text-stone-50 hover:bg-stone-50/5 transition-colors"
+              className="absolute top-3 right-3 grid place-items-center w-8 h-8 rounded-lg text-stone-400 hover:text-stone-50 hover:bg-stone-50/5 transition-colors"
             >
               <X size={14} weight="bold" />
             </button>

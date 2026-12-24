@@ -614,6 +614,7 @@
     "eyebrow": "Privatsphäre",
     "title": "Keine Cookies, kein Tracking.",
     "body": "Wir zählen Besuche anonym auf unserem eigenen Server, ohne Cookies: Ihre IP-Adresse wird nie gespeichert und kein Besucher wird von einem Tag zum nächsten verfolgt. Der lokale Speicher enthält nur Ihre Einstellungen (Theme, Admin-Session). Details in der <cookies>Cookie-Richtlinie</cookies> und in der <privacy>Datenschutzerklärung</privacy>.",
+    "short": "Besuche werden anonym gezählt.",
     "acceptCta": "Verstanden",
     "learnMoreCta": "Mehr erfahren"
   },

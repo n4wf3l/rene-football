@@ -79,7 +79,7 @@ export default function LoadingBadge() {
   }, [])
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[90] flex justify-center">
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[90] flex justify-center max-sm:[body:has([data-privacy-notice])_&]:bottom-32">
       <AnimatePresence>
         {visible && !pageLoaderShown && (
           <motion.div

@@ -50,9 +50,9 @@ function HomeNews() {
   const [lead, ...others] = articles
 
   return (
-    <section className="bg-stone-50 py-20 dark:bg-zinc-950 lg:py-32">
+    <section className="bg-stone-50 py-14 dark:bg-zinc-950 sm:py-20 lg:py-32">
       <div className="container-page">
-        <div className="mb-12 grid gap-6 lg:mb-16 lg:grid-cols-12 lg:items-end">
+        <div className="mb-8 grid gap-5 sm:mb-12 sm:gap-6 lg:mb-16 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <span className="eyebrow">{t('home.news.eyebrow')}</span>
             <h2 className="mt-4 max-w-[18ch] font-display text-4xl font-semibold leading-[0.98] tracking-tightest text-zinc-950 dark:text-stone-50 lg:text-6xl">
@@ -80,7 +80,7 @@ function HomeNews() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Lead story */}
             <motion.article
               initial={reduce ? false : { opacity: 0, y: 24 }}
@@ -97,7 +97,7 @@ function HomeNews() {
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-premium group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.68rem] uppercase tracking-[0.22em]">
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 sm:mt-6 font-mono text-[0.68rem] uppercase tracking-[0.22em]">
                   <span className="text-turf-700 dark:text-turf-300">{category(lead.category)}</span>
                   <span className="text-zinc-500 dark:text-stone-500">{date(lead.published_at)}</span>
                 </div>
@@ -105,9 +105,9 @@ function HomeNews() {
                   {lead.title}
                 </h3>
                 {lead.excerpt && (
-                  <p className="mt-4 max-w-[60ch] leading-relaxed text-zinc-600 dark:text-stone-400">{lead.excerpt}</p>
+                  <p className="mt-3 line-clamp-2 max-w-[60ch] leading-relaxed text-zinc-600 dark:text-stone-400 sm:mt-4 sm:line-clamp-none">{lead.excerpt}</p>
                 )}
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-zinc-950 dark:text-stone-50">
+                <span className="mt-4 inline-flex sm:mt-5 items-center gap-2 text-sm font-medium text-zinc-950 dark:text-stone-50">
                   {t('home.news.readArticle')}
                   <ArrowUpRight size={14} weight="bold" className="transition-transform duration-300 ease-premium group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
@@ -126,7 +126,7 @@ function HomeNews() {
                     transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.1 + i * 0.08 }}
                     className="border-b border-stone-300/70 dark:border-stone-50/10"
                   >
-                    <Link to={`/actualites/${a.slug}`} className="group grid grid-cols-[1fr_auto] items-start gap-5 py-6">
+                    <Link to={`/actualites/${a.slug}`} className="group grid grid-cols-[1fr_auto] items-start gap-5 py-4 sm:py-6">
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-x-3 font-mono text-[0.65rem] uppercase tracking-[0.22em]">
                           <span className="text-turf-700 dark:text-turf-300">{category(a.category)}</span>

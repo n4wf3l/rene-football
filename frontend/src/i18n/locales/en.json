@@ -614,6 +614,7 @@
     "eyebrow": "Privacy",
     "title": "No cookies, no tracking.",
     "body": "We count visits anonymously on our own server, without cookies: your IP address is never stored and no visitor is followed from one day to the next. Local storage only keeps your preferences (theme, admin session). See the <cookies>cookie policy</cookies> and the <privacy>privacy policy</privacy> for details.",
+    "short": "Visits are counted anonymously.",
     "acceptCta": "Got it",
     "learnMoreCta": "Learn more"
   },

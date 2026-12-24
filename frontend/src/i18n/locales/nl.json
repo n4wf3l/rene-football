@@ -614,6 +614,7 @@
     "eyebrow": "Privacy",
     "title": "Geen cookies, geen tracking.",
     "body": "We tellen bezoeken anoniem op onze eigen server, zonder cookies: uw IP-adres wordt nooit opgeslagen en geen enkele bezoeker wordt van dag tot dag gevolgd. De lokale opslag bewaart enkel uw voorkeuren (thema, admin-sessie). Details in het <cookies>cookiebeleid</cookies> en in het <privacy>privacybeleid</privacy>.",
+    "short": "Bezoeken worden anoniem geteld.",
     "acceptCta": "Begrepen",
     "learnMoreCta": "Meer weten"
   },
