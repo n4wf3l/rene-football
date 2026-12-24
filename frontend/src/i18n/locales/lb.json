@@ -614,6 +614,7 @@
     "eyebrow": "Privatsphär",
     "title": "Keng Cookien, kee Suivi.",
     "body": "Mir zielen d'Visitten anonym op eisem eegene Server, ouni Cookien: Är IP-Adress gëtt ni gespäichert a kee Visiteur gëtt vun engem Dag op deen aneren nogekuckt. De lokale Späicher hält nëmmen Är Astellungen (Theme, Admin-Session). Detailer an der <cookies>Cookie-Politik</cookies> an an der <privacy>Vertraulechkeetspolitik</privacy>.",
+    "short": "Visitte ginn anonym gezielt.",
     "acceptCta": "Verstanen",
     "learnMoreCta": "Méi wëssen"
   },

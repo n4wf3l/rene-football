@@ -17,7 +17,7 @@ function OutroWordmark() {
   const right = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['22%', '0%'])
 
   return (
-    <section ref={ref} className="relative overflow-hidden bg-stone-50 pb-12 pt-24 text-zinc-900 dark:bg-zinc-950 dark:text-stone-100 lg:pt-32">
+    <section ref={ref} className="relative overflow-hidden bg-stone-50 pb-10 pt-14 text-zinc-900 sm:pb-12 sm:pt-24 dark:bg-zinc-950 dark:text-stone-100 lg:pt-32">
       <div aria-hidden="true" className="select-none font-display font-semibold uppercase leading-[0.8] tracking-tightest">
         <motion.div style={{ x: left }} className="whitespace-nowrap pl-[3vw] text-[33.8vw] text-zinc-950 dark:text-stone-50">
           Rene
@@ -27,7 +27,7 @@ function OutroWordmark() {
         </motion.div>
       </div>
 
-      <div className="container-page mt-12 flex flex-col gap-8 border-t border-zinc-950/10 pt-8 dark:border-stone-50/10 md:flex-row md:items-center md:justify-between">
+      <div className="container-page mt-8 flex flex-col gap-6 sm:mt-12 sm:gap-8 border-t border-zinc-950/10 pt-8 dark:border-stone-50/10 md:flex-row md:items-center md:justify-between">
         <p className="font-mono text-[0.7rem] uppercase tracking-[0.24em] text-zinc-500 dark:text-stone-400">{t('home.outro.tagline')}</p>
         <MagneticLink
           to="/contact"

@@ -614,6 +614,7 @@
     "eyebrow": "Vie privée",
     "title": "Aucun cookie, aucun pistage.",
     "body": "Nous comptons les visites de façon anonyme, sur notre propre serveur et sans cookie : votre adresse IP n'est jamais enregistrée et aucun visiteur n'est suivi d'un jour à l'autre. Le stockage local sert uniquement à vos préférences (thème, session admin). Voir la <cookies>politique cookies</cookies> et la <privacy>politique de confidentialité</privacy> pour le détail.",
+    "short": "Visites comptées anonymement.",
     "acceptCta": "Compris",
     "learnMoreCta": "En savoir plus"
   },

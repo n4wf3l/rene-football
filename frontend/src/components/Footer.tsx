@@ -77,8 +77,8 @@ function Footer() {
 
   return (
     <footer className="bg-stone-100 text-zinc-700 border-t border-stone-200 dark:bg-zinc-950 dark:text-stone-300 dark:border-stone-50/5">
-      <div className="container-page py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-5">
+      <div className="container-page py-12 lg:py-20 grid grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-12 gap-x-8 gap-y-10 min-[360px]:gap-x-12 lg:gap-12">
+        <div className="col-span-2 lg:col-span-5">
           <Link to="/" className="inline-flex items-center gap-3 text-zinc-950 dark:text-stone-50">
             <BrandLogo size={36} />
             <span className="font-display font-semibold tracking-tight text-[1.05rem]">
@@ -133,14 +133,14 @@ function Footer() {
           </h4>
           <ul className="space-y-3">
             {SERVICE_KEYS.map((k) => (
-              <li key={k} className="text-sm text-zinc-600 dark:text-stone-400">
+              <li key={k} className="break-words text-sm text-zinc-600 dark:text-stone-400">
                 {t(k)}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="col-span-2 lg:col-span-3">
           <h4 className="font-mono uppercase tracking-[0.18em] text-[0.7rem] text-turf-700 dark:text-turf-300 mb-5">
             {t('footer.contact')}
           </h4>
@@ -167,7 +167,7 @@ function Footer() {
       <div className="border-t border-stone-200 dark:border-stone-50/5">
         <div className="container-page py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-stone-500">
           <p>{t('footer.copyright', { year })}</p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/mentions-legales" className="hover:text-zinc-900 dark:hover:text-stone-300 transition">
               {t('footer.legal.mentions')}
             </Link>
