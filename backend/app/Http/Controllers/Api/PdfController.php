@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Player;
+use App\Services\Presentations\Fiche\FicheAssets;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 
@@ -16,6 +17,14 @@ use Illuminate\Http\Response;
  */
 class PdfController extends Controller
 {
+    /** Photo box, in CSS px (DomPDF renders at 96 dpi). */
+    private const PHOTO_W = 145;
+    private const PHOTO_H = 195;
+
+    public function __construct(private readonly FicheAssets $assets)
+    {
+    }
+
     public function playerProfile(Player $player): Response
     {
         abort_unless($player->is_published, 404);
@@ -29,7 +38,7 @@ class PdfController extends Controller
 
     private function buildHtml(Player $player): string
     {
-        $generatedAt = now()->format('d/m/Y H:i');
+        $generatedAt = now('Europe/Luxembourg')->format('d/m/Y H:i');
 
         // ---------- Identity rows (conditional) ----------
         $infoRows = '<tr><td>Âge</td><td>'.((int) $player->age).' ans</td></tr>';
@@ -45,9 +54,8 @@ class PdfController extends Controller
         $infoRows .= '<tr><td>Catégorie</td><td>'.e($player->category).'</td></tr>';
 
         // ---------- Photo (optional) ----------
-        $photoBlock = $player->photo_url
-            ? '<img src="'.e($player->photo_url).'" alt="">'
-            : '';
+        $photo      = $this->photoDataUri($player->photo_url);
+        $photoBlock = $photo ? '<div class="hero-photo"><img src="'.$photo.'" alt=""></div>' : '';
 
         // ---------- Top KPIs ----------
         $isKeeper       = $player->category === 'Gardien';
@@ -81,11 +89,13 @@ class PdfController extends Controller
 
         // ---------- Pitch + heatmap SVG ----------
         $pitchBlock = '';
-        if (is_array($player->heatmap_grid) && count($player->heatmap_grid) === 4) {
+        if (is_array($player->heatmap_grid) && count($player->heatmap_grid) === 4 && max(array_map('max', $player->heatmap_grid)) > 0) {
+            // DomPDF ignores inline <svg>, it only draws SVG through an <img>.
+            $svg = 'data:image/svg+xml;base64,'.base64_encode($this->buildPitchSvg($player->heatmap_grid));
             $pitchBlock =
-                '<div class="section-title">Zones d\'activité - terrain</div>'
-                .'<div class="pitch-caption">Le joueur attaque de gauche à droite. Les zones les plus vertes sont celles où il est le plus actif.</div>'
-                .'<div class="pitch-wrap">'.$this->buildPitchSvg($player->heatmap_grid).'</div>';
+                '<div class="pitch-block"><div class="section-title">Zones d\'activité - terrain</div>'
+                .'<div class="pitch-caption">Le joueur attaque de gauche à droite. Du jaune (présence faible) au rouge (zones où il est le plus actif).</div>'
+                .'<img class="pitch" src="'.$svg.'" alt=""></div>';
         }
 
         // ---------- Pre-escape scalars used inline below ----------
@@ -151,7 +161,7 @@ class PdfController extends Controller
         .hero-photo img {
             width: 145px;
             height: 195px;
-            object-fit: cover;
+            background: #f4f4f5;
             border-radius: 8px;
             border: 1px solid #e4e4e7;
         }
@@ -240,18 +250,9 @@ class PdfController extends Controller
             margin: -4px 0 8px;
             font-style: italic;
         }
-        .pitch-wrap {
-            width: 100%;
-            margin-top: 4px;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 1px solid #e4e4e7;
-        }
-        .pitch-wrap svg {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
+        /* Title, caption and pitch always stay on the same page. */
+        .pitch-block { page-break-inside: avoid; }
+        .pitch { display: block; width: 174mm; height: 116mm; margin-top: 4px; }
         .footer {
             position: fixed;
             bottom: -10mm;
@@ -282,7 +283,7 @@ class PdfController extends Controller
             {$infoRows}
         </table>
     </div>
-    <div class="hero-photo">{$photoBlock}</div>
+    {$photoBlock}
 </div>
 
 <div class="section-title">Saison en cours · vue d'ensemble</div>
@@ -314,7 +315,7 @@ class PdfController extends Controller
 
 {$bioBlock}
 
-<div class="footer">René Football · Agence sportive · rene-football.fr</div>
+<div class="footer">René Football · Agence sportive · renefootball.com</div>
 
 </body>
 </html>
@@ -322,7 +323,46 @@ HTML;
     }
 
     /**
-     * Render the pitch + heatmap as inline SVG. Kept dompdf-friendly: no filters
+     * Player photo cropped to the box and embedded in the document: stored
+     * URLs (`/storage/...`) mean nothing to DomPDF. Null when unreadable, so
+     * the PDF never shows a broken-image cross.
+     */
+    private function photoDataUri(?string $url): ?string
+    {
+        $image = $this->assets->image($url);
+        if (! $image) {
+            return null;
+        }
+
+        $mm    = 25.4 / 96;
+        $frame = $this->assets->frame($image, self::PHOTO_W * $mm, self::PHOTO_H * $mm, 'cover', 100, 50, 0);
+        $bytes = @file_get_contents($frame['image']->path);
+
+        return $bytes ? 'data:'.($frame['image']->cutout ? 'image/png' : 'image/jpeg').';base64,'.base64_encode($bytes) : null;
+    }
+
+    /**
+     * Same yellow-to-red scale as the site's pitch (frontend Pitch.tsx).
+     *
+     * @return array{int, int, int}
+     */
+    private function heatColor(int $value): array
+    {
+        $stops = [[0, 250, 204, 21], [33, 249, 115, 22], [66, 239, 68, 68], [100, 190, 18, 60]];
+        foreach (array_slice($stops, 1) as $i => $to) {
+            $from = $stops[$i];
+            if ($value <= $to[0]) {
+                $t = ($value - $from[0]) / ($to[0] - $from[0]);
+
+                return array_map(fn (int $c) => (int) round($from[$c] + ($to[$c] - $from[$c]) * $t), [1, 2, 3]);
+            }
+        }
+
+        return [190, 18, 60];
+    }
+
+    /**
+     * Render the pitch + heatmap as SVG. Kept dompdf-friendly: no filters
      * (no Gaussian blur), explicit colors, no CSS variables.
      *
      * @param  array<int, array<int, int>> $grid 4 rows × 6 cols, intensity 0-100
@@ -342,13 +382,14 @@ HTML;
             foreach ($row as $j => $val) {
                 $v = max(0, min(100, (int) $val));
                 if ($v <= 0) continue;
-                $opacity = round(0.10 + ($v / 100) * 0.78, 3);
+                [$r, $g, $b] = $this->heatColor($v);
+                $opacity = round(0.30 + ($v / 100) * 0.60, 3);
                 $x = $pad + $j * $cw;
                 $y = $pad + $i * $ch;
                 // Slight inset and rounded corners give the heatmap a softer look without blur filters.
                 $cells .= sprintf(
-                    '<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="6" ry="6" fill="rgb(15,81,50)" fill-opacity="%.3f" />',
-                    $x + 1, $y + 1, $cw - 2, $ch - 2, $opacity
+                    '<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="6" ry="6" fill="rgb(%d,%d,%d)" fill-opacity="%.3f" />',
+                    $x + 1, $y + 1, $cw - 2, $ch - 2, $r, $g, $b, $opacity
                 );
             }
         }
