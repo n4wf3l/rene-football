@@ -82,6 +82,40 @@ class PdfController extends Controller
         }
         $statsRows .= '<tr><td>Cartons jaunes · rouges</td><td>'.((int) $player->yellow_cards).' · '.((int) $player->red_cards).'</td></tr>';
 
+        // Tables made only of zeros are left out: "no data yet" must not read
+        // as a bad season. A single real value brings the whole table back.
+        $kpiBlock = $this->hasValue($player->matches_played, $kpiPrimaryVal, $kpiSecondaryV) ? <<<HTML
+<div class="section-title">Saison en cours · vue d'ensemble</div>
+
+<table class="stats-grid">
+    <tr>
+        <td>
+            <div class="stat-label">Matchs joués</div>
+            <div class="stat-value">{$player->matches_played}</div>
+        </td>
+        <td>
+            <div class="stat-label">{$kpiPrimary}</div>
+            <div class="stat-value">{$kpiPrimaryVal}</div>
+        </td>
+        <td>
+            <div class="stat-label">{$kpiSecondary}</div>
+            <div class="stat-value">{$kpiSecondaryV}</div>
+        </td>
+    </tr>
+</table>
+HTML : '';
+
+        $detailed = $isKeeper
+            ? [$player->saves, $player->clean_sheets, $player->pass_accuracy]
+            : [
+                $player->shots, $player->shots_on_target, $player->xg, $player->xa, $player->key_passes,
+                $player->pass_accuracy, $player->dribbles_completed, $player->tackles,
+                $player->interceptions, $player->duels_won,
+            ];
+        $statsBlock = $this->hasValue($player->minutes_played, $player->yellow_cards, $player->red_cards, ...$detailed)
+            ? '<div class="section-title">Statistiques détaillées</div><table class="stats-table">'.$statsRows.'</table>'
+            : '';
+
         // ---------- Bio (optional) ----------
         $bioBlock = $player->bio
             ? '<div class="section-title">À propos</div><p>'.nl2br(e($player->bio)).'</p>'
@@ -286,30 +320,9 @@ class PdfController extends Controller
     {$photoBlock}
 </div>
 
-<div class="section-title">Saison en cours · vue d'ensemble</div>
+{$kpiBlock}
 
-<table class="stats-grid">
-    <tr>
-        <td>
-            <div class="stat-label">Matchs joués</div>
-            <div class="stat-value">{$player->matches_played}</div>
-        </td>
-        <td>
-            <div class="stat-label">{$kpiPrimary}</div>
-            <div class="stat-value">{$kpiPrimaryVal}</div>
-        </td>
-        <td>
-            <div class="stat-label">{$kpiSecondary}</div>
-            <div class="stat-value">{$kpiSecondaryV}</div>
-        </td>
-    </tr>
-</table>
-
-<div class="section-title">Statistiques détaillées</div>
-
-<table class="stats-table">
-    {$statsRows}
-</table>
+{$statsBlock}
 
 {$pitchBlock}
 
@@ -320,6 +333,11 @@ class PdfController extends Controller
 </body>
 </html>
 HTML;
+    }
+
+    private function hasValue(mixed ...$values): bool
+    {
+        return array_filter($values, fn (mixed $v) => (float) $v > 0) !== [];
     }
 
     /**
