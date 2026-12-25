@@ -16,8 +16,8 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
  *   slug              required (or `name` fallback) — player identifier
  *   date              required — match_date (accepts YYYY-MM-DD, DD/MM/YYYY,
  *                     Excel serial numbers)
- *   opponent          optional
- *   competition       optional (e.g. "Ligue 1", "Champions League Q2")
+ *   opponent          required
+ *   competition       optional, kept when blank (e.g. "Ligue 1", "Champions League Q2")
  *   home              optional 1/0/true/false (defaults 1)
  *   score_team        optional
  *   score_opponent    optional
@@ -29,7 +29,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
  *   yellow_card       optional 0/1
  *   red_card          optional 0/1
  *   rating            optional 0-10
- *   notes             optional short text
+ *   notes             optional short text, kept when blank
  *
  * De-duplication: (player_id + match_date + opponent) is treated as a
  * unique triplet. Re-importing the same match updates the existing row
@@ -108,13 +108,24 @@ class AppearancesImport
                     continue;
                 }
 
+                $opponent = mb_substr(trim((string) ($row['opponent'] ?? '')), 0, 120);
+                if ($opponent === '') {
+                    $errors[] = ['row' => $rowNum, 'slug' => $player->slug, 'reason' => 'Missing opponent'];
+                    continue;
+                }
+
                 $writes = [
                     'player_id'      => $player->id,
                     'match_date'     => $date->toDateString(),
-                    'competition'    => trim((string) ($row['competition'] ?? '')) ?: null,
-                    'opponent'       => trim((string) ($row['opponent'] ?? '')) ?: null,
-                    'notes'          => trim((string) ($row['notes'] ?? '')) ?: null,
+                    'opponent'       => $opponent,
                 ];
+
+                // Optional texts: a missing column or blank cell never erases
+                // what a match already has.
+                $competition = mb_substr(trim((string) ($row['competition'] ?? '')), 0, 80);
+                if ($competition !== '') $writes['competition'] = $competition;
+                $notes = trim((string) ($row['notes'] ?? ''));
+                if ($notes !== '') $writes['notes'] = $notes;
 
                 foreach (self::NUMERIC as $field) {
                     $raw = trim((string) ($row[$field] ?? ''));
@@ -150,7 +161,7 @@ class AppearancesImport
                     $existing->update($writes);
                     $updated++;
                 } else {
-                    Appearance::create($writes);
+                    Appearance::create($writes + ['competition' => '']); // column is NOT NULL
                     $created++;
                 }
             }

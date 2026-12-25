@@ -140,7 +140,7 @@ export default function AppearancesTable({
                   </span>
                 </td>
                 <td className="px-4 py-3 text-zinc-600 dark:text-stone-400 text-xs">
-                  {a.competition}
+                  {a.competition || '-'}
                 </td>
                 <td className="px-4 py-3 text-zinc-900 dark:text-stone-100">
                   <span className="inline-flex items-center gap-1.5">

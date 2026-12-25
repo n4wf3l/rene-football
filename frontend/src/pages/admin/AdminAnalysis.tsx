@@ -1876,7 +1876,7 @@ function EvolutionView({ players, selectedSlug, onChangeSlug }: EvolutionViewPro
                         <div className="rounded-xl bg-zinc-950/95 backdrop-blur border border-stone-50/10 text-stone-100 px-3 py-2.5 text-xs shadow-xl min-w-[200px]">
                           <div className="font-medium text-stone-50">{p.opponent}</div>
                           <div className="text-[0.68rem] text-stone-400">
-                            {p.competition} · {p.home ? 'Domicile' : 'Extérieur'} · {new Date(p.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}
+                            {p.competition && `${p.competition} · `}{p.home ? 'Domicile' : 'Extérieur'} · {new Date(p.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}
                           </div>
                           <div className="mt-2 pt-2 border-t border-stone-50/10 space-y-0.5">
                             <div className="flex items-baseline justify-between gap-3">

@@ -71,6 +71,41 @@ class SpreadsheetImportTest extends TestCase
         $this->assertSame(['2026-09-12', '2026-09-19'], $dates);
     }
 
+    public function test_competition_is_optional_and_never_erased(): void
+    {
+        $player = Player::factory()->create();
+        $url = '/api/admin/players/appearances/import';
+
+        $this->import($url, 'Xlsx', [['slug', 'date', 'opponent', 'goals'], [$player->slug, '2026-09-12', 'KRC Genk', 1]])
+            ->assertOk()->assertJsonPath('data.created', 1);
+        $this->assertSame('', Appearance::sole()->competition);
+
+        $this->import($url, 'Xlsx', [['slug', 'date', 'competition', 'opponent', 'notes'], [$player->slug, '2026-09-12', 'Pro League', 'KRC Genk', 'Bon match']])
+            ->assertOk()->assertJsonPath('data.updated', 1);
+
+        // Same match imported again without the optional columns.
+        $this->import($url, 'Xlsx', [['slug', 'date', 'opponent', 'goals'], [$player->slug, '2026-09-12', 'KRC Genk', 2]])
+            ->assertOk()->assertJsonPath('data.updated', 1);
+
+        $match = Appearance::sole();
+        $this->assertSame(['Pro League', 'Bon match', 2], [$match->competition, $match->notes, $match->goals]);
+    }
+
+    public function test_a_row_without_opponent_is_reported_and_the_rest_imported(): void
+    {
+        $player = Player::factory()->create();
+
+        $this->import('/api/admin/players/appearances/import', 'Xlsx', [
+            ['slug', 'date', 'opponent'],
+            [$player->slug, '2026-09-12', ''],
+            [$player->slug, '2026-09-19', 'RSC Anderlecht'],
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.created', 1)
+            ->assertJsonPath('data.errors.0.row', 2)
+            ->assertJsonPath('data.errors.0.reason', 'Missing opponent');
+    }
+
     /** @param list<list<string|int|float>> $rows */
     private function import(string $url, string $format, array $rows): \Illuminate\Testing\TestResponse
     {
