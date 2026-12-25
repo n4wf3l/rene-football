@@ -58,6 +58,24 @@ class PlayerPdfTest extends TestCase
         $this->assertStringNotContainsStringIgnoringCase('terrain', $this->pdf(['photo_url' => null, 'heatmap_grid' => $empty])->getText());
     }
 
+    public function test_tables_without_any_value_are_hidden(): void
+    {
+        $none = ['photo_url' => null, 'category' => 'Attaquant', 'matches_played' => 0, 'goals' => 0, 'assists' => 0, 'minutes_played' => 0];
+
+        $text = $this->pdf($none)->getText();
+        $this->assertStringNotContainsStringIgnoringCase('Saison en cours', $text);
+        $this->assertStringNotContainsString('Minutes jou', $text);
+
+        // One real value brings its whole table back, zeros included.
+        $text = $this->pdf(['matches_played' => 16] + $none)->getText();
+        $this->assertStringContainsStringIgnoringCase('Saison en cours', $text);
+        $this->assertStringNotContainsString('Minutes jou', $text);
+
+        $text = $this->pdf(['matches_played' => 16, 'minutes_played' => 1180] + $none)->getText();
+        $this->assertStringContainsString('Minutes jou', $text);
+        $this->assertStringContainsString('Duels gagn', $text);
+    }
+
     /** @param array<string, mixed> $attributes */
     private function pdf(array $attributes): Document
     {
